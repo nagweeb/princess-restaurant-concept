@@ -1,8 +1,6 @@
 ---
-import { hours, hoursExceptions } from '../data/restaurant';
+import { hours } from '../data/restaurant';
 import { formatRange } from '../utils/hours';
-
-const dates = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
 
 <dl>
@@ -10,16 +8,6 @@ const dates = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', 
     hours.map((day) => (
       <div data-weekday={day.day}>
         <dt>{day.name}</dt>
-        <dd>{formatRange(day)}</dd>
-      </div>
-    ))
-  }
-  {
-    hoursExceptions.map((day) => (
-      <div>
-        <dt>
-          {day.label}, {dates.format(new Date(day.date))}
-        </dt>
         <dd>{formatRange(day)}</dd>
       </div>
     ))

@@ -1,6 +1,6 @@
 ---
 import { restaurant } from '../data/restaurant';
-import { navigation, site } from '../data/site';
+import { navigation } from '../data/site';
 import { withBase } from '../utils/url';
 import Wordmark from './Wordmark.astro';
 
@@ -24,7 +24,6 @@ const { street, city, state, zip } = restaurant.address;
   <div class="wrap bottom">
     <p>© {new Date().getFullYear()} {restaurant.name}</p>
     <p><a href={withBase('privacy/')}>Privacy and photo credits</a></p>
-    <p>{site.ownerApproved ? 'Website by OneMalachite Studios' : 'Unofficial design proposal by OneMalachite Studios'}</p>
   </div>
 </footer>
 

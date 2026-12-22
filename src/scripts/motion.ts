@@ -4,8 +4,8 @@
  * data-reveal="rise | text | date | row | photo | uncover"   one thing that arrives
  * data-group                                                 things side by side that arrive together on wide screens
  */
-const STEP = 90;
-const MOST = 5;
+const STEP = 60;
+const MOST = 3;
 const root = document.documentElement;
 
 if (root.classList.contains('motion')) {
@@ -22,7 +22,7 @@ if (root.classList.contains('motion')) {
     const image = item.querySelector<HTMLImageElement>(':scope > img');
     if (still || !image || image.complete) return arrive();
     // An empty frame is nothing to look at, so a photo gets a moment to load first.
-    const wait = setTimeout(arrive, 1200);
+    const wait = setTimeout(arrive, 600);
     image.addEventListener('load', () => (clearTimeout(wait), arrive()), { once: true });
   };
 
@@ -51,8 +51,8 @@ if (root.classList.contains('motion')) {
       { rootMargin: `1000000px 0px ${line} 0px` },
     );
 
-  const single = watch('-10%', (item) => [item as HTMLElement]);
-  const together = watch('-24%', inside);
+  const single = watch('-6%', (item) => [item as HTMLElement]);
+  const together = watch('-12%', inside);
   const grouped = new Set<Element>();
   if (matchMedia('(min-width: 900px)').matches)
     for (const group of document.querySelectorAll('[data-group]')) {
@@ -60,6 +60,34 @@ if (root.classList.contains('motion')) {
       together.observe(group);
     }
   for (const item of document.querySelectorAll('[data-reveal]')) if (!grouped.has(item)) single.observe(item);
+
+  // In a quick scroll, what is about to come up sets off before it is on screen, so nobody lands on an empty page.
+  const near = new Set<HTMLElement>();
+  let fast = false;
+  let last = { y: scrollY, at: performance.now() };
+  const hurry = () => {
+    if (!fast) return;
+    near.forEach((item) => show(item, 0));
+    near.clear();
+  };
+  const ahead = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) near[isIntersecting ? 'add' : 'delete'](target as HTMLElement);
+      hurry();
+    },
+    { rootMargin: '0px 0px 60% 0px' },
+  );
+  document.querySelectorAll('[data-reveal]').forEach((item) => ahead.observe(item));
+  addEventListener(
+    'scroll',
+    () => {
+      const now = { y: scrollY, at: performance.now() };
+      fast = (now.y - last.y) / Math.max(now.at - last.at, 1) > 1.2;
+      last = now;
+      hurry();
+    },
+    { passive: true },
+  );
 
   // Nothing may take keyboard focus while it is still hidden.
   document.addEventListener('focusin', ({ target }) => {

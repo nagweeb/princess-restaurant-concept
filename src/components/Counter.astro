@@ -38,6 +38,10 @@ import Icon from './Icon.astro';
 </section>
 
 <style>
+  section {
+    padding-bottom: calc(var(--section) * 0.75);
+  }
+
   header {
     display: grid;
     gap: 16px;
@@ -78,11 +82,11 @@ import Icon from './Icon.astro';
   .dishes :global(.plate),
   .dishes h3,
   .dishes p {
-    transition: transform 420ms var(--arrive);
+    transition: transform 400ms var(--arrive);
   }
 
   .dishes :global(img) {
-    transition: transform 620ms var(--arrive);
+    transition: transform 400ms var(--arrive);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -99,9 +103,8 @@ import Icon from './Icon.astro';
 
   /* The heading link covers the picture and text too. */
   .dishes a {
-    text-decoration: underline 1px transparent;
-    text-underline-offset: 6px;
-    transition: color 260ms var(--ease), text-decoration-color 260ms var(--ease);
+    text-decoration: none;
+    transition: color 260ms var(--ease);
   }
 
   .dishes a::after {
@@ -113,7 +116,6 @@ import Icon from './Icon.astro';
   @media (hover: hover) and (pointer: fine) {
     .dishes li:hover a {
       color: var(--cherry-deep);
-      text-decoration-color: currentColor;
     }
   }
 

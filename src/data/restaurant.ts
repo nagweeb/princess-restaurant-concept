@@ -39,7 +39,7 @@ export const hours: DayHours[] = [
   { day: 0, name: 'Sunday', open: '08:00', close: '13:00' },
 ];
 
-/** Holidays and one-off changes. A date listed here replaces that day's normal hours. */
+/** Holidays and one-off changes. A date listed here replaces that day's normal hours. It shows in the open or closed status on the day, not in the hours list. */
 export const hoursExceptions: HoursException[] = [
   { date: '2026-12-25', label: 'Christmas Day', open: null, close: null },
 ];

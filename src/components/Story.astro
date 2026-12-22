@@ -58,7 +58,7 @@ import Icon from './Icon.astro';
   .story {
     background: var(--ivory);
     border-block: 1px solid var(--line);
-    padding-block: var(--section);
+    padding-block: calc(var(--section) * 0.75) var(--section);
   }
 
   .truman,
@@ -114,11 +114,8 @@ import Icon from './Icon.astro';
   }
 
   @media (min-width: 900px) {
-    .truman {
-      grid-template-columns: 7fr 400px;
-      gap: clamp(48px, 7vw, 104px);
-    }
-
+    /* One set of columns, so the booth photo starts where the words below it do. */
+    .truman,
     .family {
       grid-template-columns: 7fr 5fr;
       gap: clamp(40px, 5vw, 72px);
