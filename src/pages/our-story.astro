@@ -1,12 +1,11 @@
 ---
 import { Picture } from 'astro:assets';
-import booths from '../assets/photos/booths.jpg';
+import booth from '../assets/photos/truman-booth.jpg';
 import candy from '../assets/photos/candy-making.jpg';
 import chocolates from '../assets/photos/chocolates.jpg';
 import counter from '../assets/photos/counter.jpg';
 import cruise from '../assets/photos/cruise-night.jpg';
 import storefront from '../assets/photos/storefront-then-now.jpg';
-import Plaque from '../components/Plaque.astro';
 import { links } from '../data/site';
 import Base from '../layouts/Base.astro';
 import { withBase } from '../utils/url';
@@ -87,17 +86,16 @@ const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
             at the wheel, when they reached Frostburg on Father’s Day. They took a booth at the Princess and ordered chicken.
           </p>
           <p>
-            A year later Mrs. Truman wrote to thank the family for a telegram. The letter is framed on the wall by the booth, and this
-            is what the brass plate says:
+            A year later Mrs. Truman wrote to thank the family for a telegram. The letter is framed on the wall by the booth, and a
+            small brass plate reads “Mr. &amp; Mrs. Harry S. Truman ate dinner in this booth, Father’s Day, Sunday, June 21, 1953.”
           </p>
-          <Plaque />
         </div>
         <Picture
-          src={booths}
-          alt="Oxblood vinyl booths with wood frames along a paneled wall, facing chrome stools at the counter."
+          src={booth}
+          alt="The booth today: a framed letter and a small brass plate on the paneled wall, above a tabletop jukebox and an oxblood seat."
           {formats}
-          widths={[420, 700]}
-          sizes="(min-width: 900px) 46vw, 100vw"
+          widths={[booth.width]}
+          sizes="400px"
           loading="lazy"
         />
       </div>
@@ -258,8 +256,10 @@ const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
     color: #e7c793;
   }
 
+  /* The original photograph is small, so it is shown close to its own size. */
   .truman :global(img) {
-    aspect-ratio: 3 / 2;
+    width: min(100%, 400px);
+    aspect-ratio: 359 / 401;
   }
 
   .candy {
@@ -316,7 +316,7 @@ const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
     }
 
     .truman .wrap {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 400px;
       gap: clamp(48px, 7vw, 104px);
     }
 

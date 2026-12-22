@@ -18,10 +18,11 @@ npm run preview
 
 - `src/data/restaurant.ts`: phone, address, hours and holiday closings
 - `src/data/menu.ts`: every dish. Add `price: '9.50'` to an item to show its price
-- `src/data/home.ts`: homepage dishes
+- `src/data/home.ts`: homepage food pictures
 - `src/data/site.ts`: `ownerApproved` stays `false` until the owner agrees. While it is false, search engines are told to stay away and no business data is published for them
 - `src/styles/global.css`: colors, type and spacing
-- `src/scripts/shake.ts`: the milkshake animation
+- `src/scripts/shake.ts`: plays the milkshake video over the finished photograph
+- `art/hero` and `scripts/build-*`: how that video and photograph were made from one master picture. `scripts/test-shake.mjs` compares the last frame with the photograph
 
 Every push to `main` tests the site and publishes it to GitHub Pages. For a custom domain, change `SITE_URL` and `BASE_PATH` in `.github/workflows/deploy.yml`.
 

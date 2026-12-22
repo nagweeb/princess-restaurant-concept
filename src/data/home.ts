@@ -34,14 +34,3 @@ export const categories = [
     alt: 'Caramel poured over a whipped cream sundae in a fluted glass dish.',
   },
 ];
-
-export const favorites = [
-  { name: 'Two Fresh Eggs', text: 'Any style, with home fries, toast and jelly' },
-  { name: 'Greek Omelette', text: 'Spinach, tomatoes and feta' },
-  { name: 'Cinnamon Roll Cakes', text: 'Pancakes with a side of vanilla icing' },
-  { name: 'Grilled Reuben', text: 'House thousand island on grilled rye' },
-  { name: 'Disco Fries', text: 'Mozzarella and beef gravy' },
-  { name: 'Hot Meatloaf Sandwich', text: 'Mashed potatoes or fries, house-made gravy' },
-  { name: 'Cherry Rickey', text: 'From the fountain, an old-time favorite' },
-  { name: 'Coconut Cream Pie', text: 'The number one seller' },
-];

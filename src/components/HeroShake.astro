@@ -2,24 +2,22 @@
 import { getImage } from 'astro:assets';
 import wide from '../assets/hero/scene-wide.png';
 import phone from '../assets/hero/scene-phone.png';
-import bare from '../assets/hero/bare.webp?inline';
-import glass from '../assets/hero/glass.webp?url';
-import milk from '../assets/hero/milk.webp?url';
-import body from '../assets/hero/body.webp?url';
-import cream from '../assets/hero/cream.webp?url';
-import straw from '../assets/hero/straw.webp?url';
+import emptyWide from '../assets/hero/empty-wide.webp?inline';
+import emptyPhone from '../assets/hero/empty-phone.webp?inline';
+import pourWide from '../assets/hero/pour-wide.mp4?url';
+import pourPhone from '../assets/hero/pour-phone.mp4?url';
 import { restaurant } from '../data/restaurant';
 import { links } from '../data/site';
 import { withBase } from '../utils/url';
 
 const [wideAvif, wideWebp, phoneAvif, phoneWebp] = await Promise.all([
-  getImage({ src: wide, format: 'avif', quality: 62, widths: [1400, 1900, 2400] }),
+  getImage({ src: wide, format: 'avif', quality: 70, widths: [1400, 1900, 2400] }),
   getImage({ src: wide, format: 'webp', quality: 80, widths: [1400, 1900, 2400] }),
-  getImage({ src: phone, format: 'avif', quality: 62, widths: [480, 730] }),
-  getImage({ src: phone, format: 'webp', quality: 80, widths: [480, 730] }),
+  getImage({ src: phone, format: 'avif', quality: 70, widths: [480, 800] }),
+  getImage({ src: phone, format: 'webp', quality: 80, widths: [480, 800] }),
 ]);
 const wideSizes = '(min-width: 1392px) 102vw, 1392px';
-const narrow = '(max-width: 699px)';
+const narrow = '(max-width: 559px)';
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -39,13 +37,16 @@ const narrow = '(max-width: 699px)';
         fetchpriority="high"
       />
     </picture>
-    <img class="cover" src={bare} alt="" aria-hidden="true" />
-    <canvas aria-hidden="true" data-glass={glass} data-milk={milk} data-body={body} data-cream={cream} data-straw={straw}></canvas>
+    <picture>
+      <source media={narrow} srcset={emptyPhone} />
+      <img class="cover" src={emptyWide} alt="" aria-hidden="true" />
+    </picture>
+    <video data-wide={pourWide} data-phone={pourPhone} muted playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video>
   </div>
 
   <div class="wrap copy">
     <p class="place">Downtown Frostburg • Since {restaurant.founded}</p>
-    <h1 id="hero-title">Meet Me at the Princess.</h1>
+    <h1 id="hero-title">Meet Me at<br /> the Princess.</h1>
     <p class="intro">Classic breakfasts, diner favorites and old&#8209;fashioned milkshakes on Main Street in Frostburg, Maryland.</p>
     <div class="actions">
       <a class="button" href={withBase(links.menu.path)}>Explore Our Menu</a>
@@ -58,7 +59,10 @@ const narrow = '(max-width: 699px)';
   .hero {
     position: relative;
     overflow: hidden;
-    height: clamp(560px, 41vw, 1060px);
+    /* Whole pixels, so the browser has no edges to round and the video can sit exactly on the photo. */
+    --height: clamp(560px, 41vw, 1060px);
+    height: var(--height);
+    height: round(var(--height), 1px);
     background: #1b0f0a;
     color: var(--ivory);
   }
@@ -66,15 +70,17 @@ const narrow = '(max-width: 699px)';
   .scene {
     /* The photo is 2400 x 966. The animated window starts 1720 px from its left edge. */
     --box-left: calc(1720 / 2400 * 100%);
-    --box-width: calc(320 / 2400 * 100%);
+    --box-width: calc(328 / 2400 * 100%);
     --box-top: 0%;
-    --box-height: calc(880 / 966 * 100%);
+    --box-height: calc(864 / 966 * 100%);
     position: absolute;
-    right: min(0px, (100vw - 1040px) * 0.5);
+    right: clamp(-214px, (100vw - 1040px) * 0.5, 0px);
+    right: round(clamp(-214px, (100vw - 1040px) * 0.5, 0px), 1px);
     bottom: 0;
     height: 100%;
     min-width: 100%;
     aspect-ratio: 2400 / 966;
+    width: round(var(--height) * 2400 / 966, 1px);
   }
 
   .photo {
@@ -82,23 +88,33 @@ const narrow = '(max-width: 699px)';
     height: 100%;
   }
 
+  /* The edges are feathered: outside the shake, the photo underneath and the video are the same picture. */
   .cover,
-  canvas {
+  video {
     position: absolute;
     top: var(--box-top);
     left: var(--box-left);
     width: var(--box-width);
     height: var(--box-height);
+    object-fit: fill;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 3%, #000 98%, transparent), linear-gradient(#000 98%, transparent);
+    -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, transparent, #000 3%, #000 98%, transparent) intersect, linear-gradient(#000 98%, transparent);
   }
 
-  /* Shown only while the shake is about to be made. If that never starts, it fades and leaves the finished photo. */
+  video {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The empty glass, shown only while the shake is about to be made. Without the script it fades and leaves the finished photo. */
   .cover {
     display: none;
   }
 
   :global(.make-shake) .cover {
     display: block;
-    animation: give-up 300ms 5s both;
+    animation: give-up 300ms 6s both;
   }
 
   @keyframes give-up {
@@ -108,12 +124,12 @@ const narrow = '(max-width: 699px)';
   }
 
   /* The wood catches the light behind the end of the headline. This calms it and fades out before the glass. */
-  @media (min-width: 700px) {
+  @media (min-width: 560px) {
     .scene::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, rgb(20 10 5 / 0.3), rgb(20 10 5 / 0.5) 48%, rgb(20 10 5 / 0.5) 64%, rgb(20 10 5 / 0.2) 70%, transparent 75%);
+      background: linear-gradient(90deg, rgb(20 10 5 / 0.3), rgb(20 10 5 / 0.5) 44%, rgb(20 10 5 / 0.42) 58%, transparent 71%);
     }
   }
 
@@ -135,14 +151,13 @@ const narrow = '(max-width: 699px)';
   }
 
   h1 {
-    max-width: 9.5em;
-    font-size: clamp(3.25rem, 6.4vw, 6.25rem);
-    line-height: 0.98;
+    font-size: clamp(3.75rem, 8.4vw, 8.25rem);
+    line-height: 0.94;
     letter-spacing: -0.012em;
   }
 
   .intro {
-    max-width: 29em;
+    max-width: 27em;
     margin-top: 24px;
     font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
     line-height: 1.5;
@@ -171,46 +186,64 @@ const narrow = '(max-width: 699px)';
     outline-color: var(--ivory);
   }
 
-  @media (min-width: 700px) and (max-width: 1219px) {
-    h1 {
-      max-width: 5.6em;
+  @media (min-width: 560px) and (max-width: 1219px) {
+    .scene::after {
+      background: linear-gradient(90deg, rgb(20 10 5 / 0.5), rgb(20 10 5 / 0.62) 52%, rgb(20 10 5 / 0.46) 60%, transparent 71%);
     }
 
     .intro {
-      max-width: 21em;
+      max-width: min(21em, 58vw);
     }
   }
 
-  @media (max-width: 699px) {
+  /* Small tablets and phones on their side: the glass keeps the right third to itself. */
+  @media (min-width: 560px) and (max-width: 699px) {
+    .scene::after {
+      background: linear-gradient(90deg, rgb(20 10 5 / 0.66) 64%, transparent 73%);
+    }
+
+    .place {
+      font-size: 0.8125rem;
+      letter-spacing: 0.06em;
+    }
+
+    h1 {
+      font-size: 3.5rem;
+    }
+
+    .intro {
+      max-width: 48vw;
+    }
+
+    .actions {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 559px) {
     .hero {
-      width: 100%;
-      height: auto;
-      aspect-ratio: 730 / 1420;
-      min-height: 700px;
-      max-height: 900px;
+      --height: clamp(700px, 193.75vw, 1000px);
     }
 
     .scene {
-      --box-left: calc(340 / 730 * 100%);
-      --box-width: calc(320 / 730 * 100%);
-      --box-height: calc(1420 / 1446 * 100%);
-      right: auto;
-      bottom: 0;
-      left: 50%;
-      width: 100%;
+      --box-top: calc(690 / 1570 * 100%);
+      --box-left: calc(375 / 800 * 100%);
+      --box-width: calc(328 / 800 * 100%);
+      --box-height: calc(864 / 1570 * 100%);
+      --wide: max(100vw, 360px);
+      right: 0;
+      width: var(--wide);
       min-width: 0;
-      height: auto;
-      aspect-ratio: 730 / 1446;
-      transform: translateX(-50%);
-    }
-
-    .cover {
-      top: calc(540 / 1446 * 100%);
-      height: calc(880 / 1446 * 100%);
+      height: calc(var(--wide) * 1570 / 800);
+      height: round(var(--wide) * 1570 / 800, 1px);
+      aspect-ratio: auto;
     }
 
     .copy {
       justify-content: flex-start;
+      /* Keeps the lettering's edges the same before and after the video is taken away. */
+      will-change: transform;
       padding-top: 28px;
     }
 
@@ -241,14 +274,24 @@ const narrow = '(max-width: 699px)';
     }
   }
 
-  @media (max-width: 359px) {
+  @media (max-width: 379px) {
+    .copy {
+      padding-top: 24px;
+    }
+
     .place {
       letter-spacing: 0.06em;
     }
 
     .actions .button {
-      padding-inline: 6px;
+      padding-inline: 4px;
       font-size: 0.9375rem;
+    }
+  }
+
+  @media (max-width: 339px) {
+    .actions .button {
+      font-size: 0.875rem;
     }
   }
 </style>
@@ -259,9 +302,6 @@ const narrow = '(max-width: 699px)';
   const scene = document.querySelector<HTMLElement>('.scene');
   if (scene && document.documentElement.classList.contains('make-shake')) {
     const finish = () => document.documentElement.classList.remove('make-shake');
-    playShake(scene).then(finish, () => {
-      scene.querySelector('canvas')?.remove();
-      finish();
-    });
+    playShake(scene).then(finish, finish);
   }
 </script>

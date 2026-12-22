@@ -1,10 +1,9 @@
 ---
 import { Picture } from 'astro:assets';
-import booths from '../assets/photos/booths.jpg';
+import booth from '../assets/photos/truman-booth.jpg';
 import storefront from '../assets/photos/storefront-then-now.jpg';
 import { links } from '../data/site';
 import { withBase } from '../utils/url';
-import Plaque from './Plaque.astro';
 ---
 
 <section class="story" id="story" aria-labelledby="truman-title">
@@ -20,14 +19,13 @@ import Plaque from './Plaque.astro';
         Mrs. Truman later wrote to thank the Pappas family. Her letter still hangs by the booth, over a jukebox and a small brass
         plate.
       </p>
-      <Plaque />
     </div>
     <Picture
-      src={booths}
-      alt="The dining room: oxblood vinyl booths with wood frames along a paneled wall, facing chrome stools at the counter."
+      src={booth}
+      alt="The booth today: a framed letter and a small brass plate on the paneled wall, above a tabletop jukebox and an oxblood seat."
       formats={['avif', 'webp']}
-      widths={[420, 700]}
-      sizes="(min-width: 900px) 46vw, 100vw"
+      widths={[booth.width]}
+      sizes="400px"
       loading="lazy"
     />
   </div>
@@ -98,8 +96,10 @@ import Plaque from './Plaque.astro';
     object-fit: cover;
   }
 
+  /* The original photograph is small, so it is shown close to its own size. */
   .truman :global(img) {
-    aspect-ratio: 3 / 2;
+    width: min(100%, 400px);
+    aspect-ratio: 359 / 401;
   }
 
   .family :global(img) {
@@ -108,7 +108,7 @@ import Plaque from './Plaque.astro';
 
   @media (min-width: 900px) {
     .truman {
-      grid-template-columns: 6fr 6fr;
+      grid-template-columns: 7fr 400px;
       gap: clamp(48px, 7vw, 104px);
     }
 

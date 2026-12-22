@@ -10,4 +10,5 @@ const { width } = Astro.props;
 <svg viewBox={wordmark.viewBox} width={width} height={Math.round((width * h) / w)} fill="currentColor" aria-hidden="true">
   <path d={wordmark.name}></path>
   <path d={wordmark.sub} class="sub"></path>
+  <path d={wordmark.rules} class="rules"></path>
 </svg>
