@@ -65,7 +65,6 @@ if (process.argv[2] !== 'pictures') {
     for (const name of ['empty', 'nostraw', 'finished'])
       await writeFile(`${work}/${name}.rgb`, await sharp(`art/hero/master-${name}.png`).removeAlpha().extract(crop).raw().toBuffer());
     await writeFile(`${work}/straw.rgba`, await sharp('art/hero/master-straw.png').ensureAlpha().extract(crop).raw().toBuffer());
-    execFileSync(ffmpeg, ['-v', 'error', '-y', '-i', 'art/hero/pour.mp4', '-vf', 'scale=724:966:flags=lanczos', '-f', 'rawvideo', '-pix_fmt', 'rgb24', `${work}/wan.rgb`]);
     execFileSync('python', ['scripts/build-shake.py', work], { stdio: 'inherit' });
   }
   // The phone version sits under the scene's shade, and anything coming in from above appears out of it.

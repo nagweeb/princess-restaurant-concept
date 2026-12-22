@@ -1,9 +1,9 @@
 /**
  * Plays the milkshake being made, once, over the resting photograph.
  *
- * The video was composited from the same master image as the photograph and ends on it,
- * so when it is taken away there is nothing to see. If it cannot start in time, or the
- * browser refuses to play it, the finished photograph is shown instead.
+ * The video is made from the same master image as the photograph and stops on its last frame,
+ * which stays where it is. Nothing is faded or swapped when it ends. If it cannot start in time,
+ * or the browser refuses to play it, the finished photograph is shown instead.
  */
 const START_BY = 4000;
 /** Where the video sits in each scene, in the scene's own pixels. scripts/build-hero.mjs uses the same numbers. */
@@ -35,7 +35,8 @@ export async function playShake(scene: HTMLElement) {
   const cover = scene.querySelector<HTMLImageElement>('.cover')!;
   const photo = scene.querySelector<HTMLImageElement>('.photo')!;
   const broken = failure(video);
-  const phone = matchMedia('(max-width: 559px)').matches;
+  const narrow = matchMedia('(max-width: 559px)');
+  const phone = narrow.matches;
   const place = () => fit(video, photo, phone ? PHONE : WIDE);
 
   try {
@@ -43,7 +44,7 @@ export async function playShake(scene: HTMLElement) {
     video.src = phone ? video.dataset.phone! : video.dataset.wide!;
     video.load();
     await Promise.race([
-      // The photograph has to be there too: it is what the video hands over to.
+      // The photograph has to be there too: it surrounds the video.
       Promise.all([once(video, 'canplaythrough'), photo.decode()]),
       broken,
       new Promise((_, reject) => setTimeout(reject, START_BY)),
@@ -51,6 +52,11 @@ export async function playShake(scene: HTMLElement) {
 
     place();
     addEventListener('resize', place);
+    // The other layout has its own photograph, which already shows the finished shake.
+    narrow.addEventListener('change', () => {
+      removeEventListener('resize', place);
+      video.remove();
+    }, { once: true });
     const shown = 'requestVideoFrameCallback' in video ? new Promise<void>((resolve) => video.requestVideoFrameCallback(() => resolve())) : once(video, 'playing');
     const ended = once(video, 'ended');
     await video.play();
@@ -58,13 +64,13 @@ export async function playShake(scene: HTMLElement) {
     video.style.opacity = '1';
     cover.remove();
     await Promise.race([ended, broken]);
-    await video.animate({ opacity: [1, 0] }, { duration: 200, fill: 'forwards' }).finished;
-  } finally {
+  } catch (error) {
     removeEventListener('resize', place);
     video.remove();
     if (cover.isConnected) {
       await cover.animate({ opacity: [1, 0] }, { duration: 300, fill: 'forwards' }).finished;
       cover.remove();
     }
+    throw error;
   }
 }
