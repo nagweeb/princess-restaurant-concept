@@ -22,7 +22,7 @@ npm run preview
 - `src/data/site.ts`: `ownerApproved` stays `false` until the owner agrees. While it is false, search engines are told to stay away and no business data is published for them
 - `src/styles/global.css`: colors, type and spacing
 - `src/scripts/shake.ts`: plays the milkshake video over the finished photograph
-- `art/hero` and `scripts/build-*`: how that video and photograph were made from one master picture. `scripts/test-shake.mjs` compares its last frame with the photograph
+- `art/hero` and `scripts/build-*`: how that video and photograph were made from one master picture. The whipped cream is a 3D model (`scripts/cream.py`, needs Blender). `scripts/test-shake.mjs` compares its last frame with the photograph
 
 Every push to `main` tests the site and publishes it to GitHub Pages. For a custom domain, change `SITE_URL` and `BASE_PATH` in `.github/workflows/deploy.yml`.
 

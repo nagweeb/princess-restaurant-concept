@@ -1,6 +1,6 @@
 /**
  * Builds the master frames of the hero from the photographs in art/hero:
- *   master-finished.png  the resting photograph
+ *   master-finished.png  the photograph, with its own cream (build-hero.mjs replaces that)
  *   master-empty.png     the same pixels everywhere, with an empty glass
  *   master-nostraw.png   the same, before the straw goes in
  *   master-straw.png     the straw alone

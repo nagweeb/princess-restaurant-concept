@@ -1,10 +1,10 @@
 """Makes the hero animation: a milkshake poured, topped with cream and given its straw.
 
-Everything that is at rest is a photograph. The master pictures supply the glass, the
-filled glass, the cream and the straw; this script only makes what moves between them:
+The master pictures supply the glass, the filled glass and the straw. The cream is a 3D
+model, rendered by scripts/cream.py, which has to run first. This script makes the rest:
 
   pour    a height field for the surface of the shake, which mounds, slumps and levels
-  cream   a ridged rope laid in loose turns, each of which settles into the photographed cream
+  cream   the rendered frames, set into the photograph behind the edge of the glass
   straw   the photographed straw, moved along its own axis
 
 Run through scripts/build-hero.mjs, which prepares the raw inputs and encodes.
@@ -184,190 +184,57 @@ def pour(k):
     return stream(base, level, k)
 
 # --- The cream. ---
-CREAM = 46
-SS = 3
-STEP = 0.5
-# One continuous rope: turns, centre, reach, height on screen, thickness.
-KEYS = np.array([
-    #  turn   x    reach   y    radius
-    [0.00, 352, 30, 272, 21],
-    [0.30, 348, 50, 268, 24],
-    [1.20, 346, 52, 264, 25],
-    [1.55, 356, 35, 243, 23],
-    [2.40, 361, 28, 227, 21],
-    [2.75, 357, 19, 208, 18],
-    [3.45, 354, 12, 195, 16],
-    [3.80, 350, 4, 179, 11],
-    [4.00, 348, 0, 165, 3.5],
-], np.float32)
-PITCH = 0.22
+# scripts/cream.py renders the same model on every frame, so the last one is also the still picture.
+ARRIVE, LAY, LEAVE = 6, 36, 10
+CREAM = ARRIVE + LAY + LEAVE
+CW, CH, CX, CY = 320, 316, 204, 3                  # its size and place; six pixels down, inside the rim
+SETTLED = filled(POUR + 40)[0]
+MID, HALF = 364.0, 111.0                           # the opening of the glass
+SPAN = np.sqrt(np.maximum(1 - ((xx - MID) / HALF) ** 2, 0))
+RIM_FRONT = 284.5 + 10.5 * SPAN                    # the near edge of the glass, which the cream sits behind
+# The photograph's own softness and grain. The grain belongs to the picture, so it does not move.
+_g = np.random.default_rng(7).normal(0, 1, (H, W, 1)).astype(np.float32)
+_c = np.random.default_rng(8).normal(0, 1, (H, W, 3)).astype(np.float32)
+soften = lambda a, s: sum(w * np.roll(a, (i, j), (0, 1)) for i, j, w in
+    [(0, 0, (1 - s) ** 2)] + [(d, 0, s * (1 - s) / 2) for d in (-1, 1)] + [(0, d, s * (1 - s) / 2) for d in (-1, 1)] + [(d, e, s * s / 4) for d in (-1, 1) for e in (-1, 1)])
+GRAIN_L, GRAIN_C, SOFT, SHADOW = 1.5, 0.6, 0.50, 1.1
+GRAIN = soften(_g, 0.42) * GRAIN_L + soften(_c, 0.5) * GRAIN_C
 
-def smooth_keys(t):
-    fine = np.linspace(0, 4, 801); kern = np.hanning(81); kern /= kern.sum()
-    out = []
-    for c in range(1, 5):
-        v = np.interp(fine, KEYS[:, 0], KEYS[:, c])
-        v = np.convolve(np.pad(v, 40, mode='edge'), kern, 'valid')
-        out.append(np.interp(t, fine, v))
+def cream(base, k):
+    """The rendered cream and nozzle, set into the photograph."""
+    r = np.fromfile(f'{work}/cream/f/{k:02d}.rgba', np.uint8).reshape(CH, CW, 4).astype(np.float32)
+    full = np.zeros((H, W, 4), np.float32); full[CY:CY + CH, CX:CX + CW] = r
+    alpha = full[..., 3:] / 255; colour = full[..., :3] * alpha
+    # On the surface of the shake, what is black is only shadow.
+    low = step(yy, 268, 274)
+    solid = mix(np.ones_like(yy), step(full[..., :3].max(2), 38, 95), low)[..., None]
+    shadow = (alpha * (1 - solid))[..., 0]
+    shadow = soften(shadow[..., None], 0.5)[..., 0]
+    cover = soften(alpha * solid, SOFT); colour = soften(colour * solid, SOFT)
+    colour = colour / np.maximum(cover, 1e-3)
+    colour = colour - 5 * step(colour.mean(2), 215, 255)[..., None] + GRAIN      # no brighter than the photograph
+    behind = step(yy - RIM_FRONT, -0.6, 0.8)
+    cover = mix(cover[..., 0], blur(cover[..., 0], 2), behind)               # the glass blurs what is behind it
+    shadow = shadow * (1 - 0.55 * behind)
+    out = base * (1 - np.minimum(shadow * SHADOW, 0.85)[..., None] * rgb(0.62, 0.78, 0.92))
+    # Its weight also shades the shake just under it, through the glass.
+    size = blur(cover * (yy < RIM_FRONT + 8), 5)
+    under = step(yy, 286, 296) * np.exp(-np.maximum(yy - RIM_FRONT - 7, 0) / 8) * step(np.roll(size, 6, 0), 0.02, 0.5)
+    out = out * (1 - (0.26 * under)[..., None] * rgb(0.7, 0.9, 1.1))
+    # Below the near edge of the glass it is seen through it, and is lost in the shake.
+    through = mix(colour * GLASS[..., None] * rgb(0.955, 0.93, 0.90), out, 0.22 + 0.78 * step(yy - RIM_FRONT, 1, 9.5))
+    seen = mix(colour, through, behind)
+    out = mix(out, seen, cover)
+    # The edge itself: a thin bright line with a darker one under it, clearest where the cream is behind it.
+    round_ = 0.55 * float(step(np.float32(k), ARRIVE, ARRIVE + 14))
+    near = np.maximum(cover, round_) * step(HALF - np.abs(xx - MID), 0, 3)
+    d = yy - RIM_FRONT
+    out = out + (np.exp(-((d + 0.2) / 0.8) ** 2) * near * (0.35 + 0.65 * np.abs(xx - MID) / HALF))[..., None] * 0.30 * (255 - out)
+    out = out * (1 - (np.exp(-((d - 1.9) / 1.0) ** 2) * near)[..., None] * rgb(0.13, 0.17, 0.21))
     return out
 
-def make_path():
-    t = np.linspace(0, 4, 4001)
-    x, reach, y, r = smooth_keys(t)
-    a = t * 2 * np.pi + 2.5
-    irregular = 1 + 0.10 * wave(t * 100, 41, 60)
-    P = np.stack([x + reach * irregular * np.cos(a), reach * irregular * np.sin(a), -(y - PITCH * 0) + 2.2 * wave(t * 100, 42, 38)], 1)
-    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
-    even = np.arange(0, s[-1], STEP)
-    P = np.stack([np.interp(even, s, P[:, i]) for i in range(3)], 1)
-    return even, P, np.interp(even, s, r) * (1 + 0.10 * wave(even, 43, 19)) * np.sqrt(clamp(even / 20))
-S, PATH, THICK = make_path()
-
-def tube(points, radius, s, age):
-    """Points and normals on a rope squeezed from a star tip."""
-    T = np.gradient(points, axis=0); T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-6)
-    # A frame carried along the rope without twisting.
-    N = np.empty_like(T); v = np.cross(T[0], [0.1, 1.0, 0.2])
-    for i in range(len(T)):
-        v = v - T[i] * (v @ T[i]); v = v / (np.sqrt(v @ v) + 1e-9); N[i] = v
-    B = np.cross(T, N)
-    th = np.linspace(0, 2 * np.pi, 420, endpoint=False)
-    air = 1 - step(age, 0, 4)                          # still hanging: long clean grooves. Laid: they buckle into folds.
-    twist = s / 170 + 0.5 * wave(s, 51, 70)
-    a = 3.5 * (th[None] + twist[:, None] + 0.10 * np.sin(2 * th[None] + s[:, None] / 31))
-    lobes = np.abs(np.cos(a))
-    uneven = 1 + 0.4 * np.sin(th[None] * 2 + s[:, None] / 27)
-    deep = 0.27 * (1 - 0.35 * step(age, 6, 18))[:, None] * uneven * (1 + 0.4 * wave(s, 52, 23))[:, None]
-    folds = 0.085 * wave(s[:, None] + 5 * np.sin(2 * th[None] + 1) + 3 * lobes, 53, 6.5) * (1 - 0.8 * air)[:, None]
-    fine = 0.010 * np.sin(th[None] * 11 + 3 * wave(s, 54, 12)[:, None])
-    r = radius[:, None] * (1 - deep * (1 - lobes ** 0.75) + folds + fine)
-    out = np.cos(th)[None, :, None] * N[:, None] + np.sin(th)[None, :, None] * B[:, None]
-    p = points[:, None] + r[..., None] * out
-    ds = np.gradient(p, axis=0); dt = np.roll(p, -1, 1) - np.roll(p, 1, 1)
-    n = np.cross(dt, ds); n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6)
-    n *= np.sign((n * out).sum(2, keepdims=True) + 1e-9)
-    return p, n, np.clip((1 - lobes) * deep / 0.23, 0, 1)
-
-BX0, BX1, BY0, BY1 = 232, 500, -8, 300
-
-def draw(p, n, groove, age):
-    """The rope with a depth buffer, at twice the size, then reduced."""
-    w, h = (BX1 - BX0) * SS, (BY1 - BY0) * SS
-    sx = ((p[..., 0] - BX0) * SS).ravel(); sy = ((-p[..., 2] + PITCH * p[..., 1] - BY0) * SS).ravel()
-    depth = p[..., 1].ravel(); face = n[..., 1].ravel() > -0.1
-    zbuf = np.full((h + 3) * (w + 3), -1e6, np.float32); who = np.full((h + 3) * (w + 3), -1, np.int64)
-    ok = np.nonzero(face & (sx >= 0) & (sx < w) & (sy >= 0) & (sy < h))[0]
-    ok = ok[np.argsort(depth[ok], kind='stable')]
-    ix, iy = sx[ok].astype(int), sy[ok].astype(int)
-    for dy in (2, 1, 0):
-        for dx in (2, 1, 0):
-            at = (iy + dy) * (w + 3) + ix + dx
-            z = np.full_like(zbuf, -1e6); o = np.full_like(who, -1)
-            z[at] = depth[ok]; o[at] = ok
-            better = z > zbuf + 0.01
-            zbuf[better] = z[better]; who[better] = o[better]
-    zbuf = zbuf.reshape(h + 3, w + 3)[:h, :w]; who = who.reshape(h + 3, w + 3)[:h, :w]
-    seen = who >= 0
-    nn = n.reshape(-1, 3)[who]; g = groove.ravel()[who]; ag = np.repeat(age, p.shape[1])[who]
-    light = clamp((nn[..., 0] * -0.38 + nn[..., 1] * 0.42 + nn[..., 2] * 0.82) * 0.66 + 0.45)
-    # Creases: darker where something nearby stands further forward.
-    zf = np.where(seen, zbuf, -60).astype(np.float32)
-    ao = clamp((blur(zf, 10) - zf) / 24) * 0.55 + clamp((blur(zf, 4) - zf) / 9) * 0.35
-    light = clamp(light - 0.20 * g - ao * 0.6)
-    dark, lightc = rgb(206, 180, 148), rgb(252, 248, 241)
-    c = dark + (lightc - dark) * (light[..., None] ** rgb(0.75, 0.82, 0.95))
-    c = c * seen[..., None]
-    pool = lambda a: a.reshape(h // SS, SS, w // SS, SS, *a.shape[2:]).mean((1, 3))
-    cover = pool(seen.astype(np.float32))
-    return pool(c.astype(np.float32)) / np.maximum(cover, 1e-3)[..., None], cover, pool((ag * seen).astype(np.float32)) / np.maximum(cover, 1e-3)
-
-def feed(k, end, tangent, radius):
-    """The part of the rope still in the air, from where it lands up to the nozzle."""
-    lift = float(step(np.float32(k), CREAM - 17, CREAM - 9))
-    start = np.array([356 + 0.45 * (end[0] - 356) + 3 * np.sin(k * 0.27), end[1] * 0.4, 46.0])
-    p1 = end + tangent * 20 + np.array([0, 0, 6.0])
-    p2 = np.array([0.55 * start[0] + 0.45 * (end[0] + tangent[0] * 14), 0.6 * end[1] + 0.4 * start[1], end[2] + 95.0])
-    t = np.linspace(0, 1, 900)[:, None]
-    P = (1 - t) ** 3 * end + 3 * (1 - t) ** 2 * t * p1 + 3 * (1 - t) * t * t * p2 + t ** 3 * start
-    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
-    even = np.arange(STEP, d[-1], STEP)
-    P = np.stack([np.interp(even, d, P[:, i]) for i in range(3)], 1)
-    hang = 15.5 * (1 - 0.45 * lift)
-    return P, hang + (radius - hang) * np.exp(-even / 26), even
-
-# The photographed cream on its own, and its colour carried a little past its edge.
-box = (slice(0, BY1), slice(BX0, BX1))
-_hump = (xx > 425 + (yy - 266) * 0.4) & (yy > 262)     # the shake that shows beside the cream
-_photo = step(blur(np.abs(FULL - EMPTY).max(2), 1), 10, 24) * ~_hump * (yy < RIM + 6) * (yy > 150)
-_photo = np.maximum(_photo, (yy >= RIM - 3) * (yy < RIM + 6) * (xx > 258) * (xx < 432))[box].astype(np.float32)
-def spread(colour, cover):
-    for size in (2, 5, 9):
-        w = blur(cover, size)
-        colour = mix(blur(colour * cover[..., None], size) / np.maximum(w, 1e-4)[..., None], colour, clamp(cover * 1.0))
-        cover = np.maximum(cover, step(w, 0.004, 0.05))
-    return colour
-PHOTO_COLOUR = spread(FULL[box], step(_photo, 0.75, 1))
-# The surface of the full glass, carried on behind the cream from the part of it the photograph shows.
-_beside = np.where((xx < 440)[..., None], FULL[:, 440:441], FULL)
-_shows = np.where(xx < 440, step(np.abs(FULL - EMPTY).max(2)[:, 440:441], 10, 24), 1) * (xx > 385) * (yy > 262)
-RESTING = mix(mix(EMPTY, _beside, _shows.astype(np.float32)), FULL, step(yy, RIM - 3, RIM - 1))
-
-def cream(k):
-    base = pour(POUR - 1 + k) if k < 16 else filled(POUR + 40)[0]
-    base = mix(base, RESTING, float(step(np.float32(k), 14, 30)))
-    LAY, first = CREAM - 16, 6                         # frames to lay the rope, after it has come down
-    u = np.clip((k - first + 1) / LAY, 0, 1)
-    at = S[-1] * u ** 0.95
-    speed = S[-1] / LAY
-    n = max(int((S <= at).sum()), 3)
-    after = max(0, k - first + 1 - LAY)
-    age = (at - S[:n]) / speed + after
-    P, r, s = PATH[:n].copy(), THICK[:n] * (1 + 0.05 * step(age, 0, 6)), S[:n]
-    P[:, 2] += 3.5 * (1 - step(age, 0, 8))
-    tangent = P[-1] - P[-min(8, n)]; tangent = tangent / (np.linalg.norm(tangent) + 1e-9)
-    Q, q, even = feed(k, P[-1], tangent, max(float(THICK[n - 1]), 3))
-    pieces = []
-    if k < first:                                      # its tip on the way down
-        height = -Q[:, 2]
-        tip = -30 + (-P[-1, 2] + 36) * ((k + 1) / first) ** 1.5
-        keep = height < tip
-        Q, q, even = Q[keep], q[keep], even[keep]
-        if len(Q) > 30:
-            q = 15.5 * np.sqrt(clamp(1 - (1 - clamp((even - even[0]) / 26)) ** 2) + 0.004)
-            pieces.append((Q, q, even, np.zeros(len(Q))))
-    elif not after:                                    # one rope, from its first turn to the nozzle
-        A = np.concatenate([P, Q]); R = np.concatenate([r, q])
-        kern = np.hanning(33); kern /= kern.sum()
-        smooth = np.stack([np.convolve(np.pad(A[:, i], 16, mode='edge'), kern, 'valid') for i in range(3)], 1)
-        near = np.exp(-((np.arange(len(A)) - n) / 40.0) ** 2)[:, None]
-        pieces.append((A + (smooth - A) * near, R, np.concatenate([s, S[n - 1] + even]), np.concatenate([age, np.zeros(len(Q))])))
-    else:                                              # it breaks at the peak and the rest is lifted away
-        pieces.append((P, r, s, age))
-        keep = even > 24 + 62 * after ** 1.15
-        if keep.sum() > 40:
-            q = q * (0.12 + 0.88 * clamp((even - even[keep][0]) / 110))
-            pieces.append((Q[keep], q[keep], (S[-1] + even)[keep], np.zeros(int(keep.sum()))))
-    if not pieces: return base
-    made = [tube(*piece) for piece in pieces]
-    colour, cover, aged = draw(*[np.concatenate([m[i] for m in made]) for i in range(3)], np.concatenate([p[3] for p in pieces]))
-    colour, cover, aged = (a[-BY0:].astype(np.float32) for a in (colour, cover, aged))
-    ys = yy[box]
-    # Each turn sinks into the photographed cream as it settles. The outline slides from one to the other.
-    finish = float(step(np.float32(k), CREAM - 12, CREAM - 1))
-    known = blur(cover, 6)
-    weight = np.maximum(clamp(blur(step(aged, 9, 22) * cover, 6) / np.maximum(known, 0.03)), finish)
-    weight = weight * step(known, 0.0, 0.05) if finish == 0 else weight
-    a, b = blur(cover, 2), blur(_photo, 2)
-    outline = step(mix(a, b, weight), 0.40, 0.60)
-    shape = mix(outline, _photo, step(weight, 0.8, 1))
-    shape = mix(cover, shape, step(weight, 0, 0.12))
-    skin = mix(spread(colour, step(cover, 0.6, 1)), PHOTO_COLOUR, step(weight, 0.1, 0.95))
-    skin = mix(colour, skin, np.maximum(step(weight, 0, 0.1), step(0.99 - cover, 0, 0.1) * 0))
-    behind = 1 - step(ys, RIM - 2.5, RIM - 0.5)
-    under = base[box] * (1 - 0.16 * clamp(blur(cover, 5) - cover) * (ys > 262) * behind * (1 - finish))[..., None]
-    out = base.copy()
-    out[box] = over(under, skin, shape * behind)
-    return FULL if k >= CREAM - 1 else mix(out, FULL, float(step(np.float32(k), CREAM - 5, CREAM - 1)))
+def piping(k):
+    return cream(pour(POUR - 1 + k) if k < 16 else SETTLED, k)
 
 # --- The straw: one rigid object, moved only along its own axis. ---
 TOP, END = np.array([541.9, 38.8]), np.array([454.0, 279.8])
@@ -401,17 +268,17 @@ def straw(base, away, ripple=0.0):
 # --- The running order. ---
 STRAW_FRAMES = 17
 def straw_in(k):
+    """The straw goes in behind the cream."""
     t = (k + 1) / STRAW_FRAMES
     away = 345 * (1 - t ** 1.25) ** 2.6
-    hit = 90 - away
-    return straw(FULL, away if away > 0.25 else 0, 1.6 * np.sin(hit / 9) * np.exp(-hit / 60) if hit > 0 and k < STRAW_FRAMES - 1 else 0)
+    return cream(straw(SETTLED, away if away > 0.25 else 0), CREAM - 1)
 
 ORDER = (
     [lambda: EMPTY] * 2
     + [lambda k=k: pour(k) for k in range(POUR - 1)]
-    + [lambda k=k: cream(k) for k in range(CREAM)]
+    + [lambda k=k: piping(k) for k in range(CREAM)]
     + [lambda k=k: straw_in(k) for k in range(STRAW_FRAMES)]
-    + [lambda: DONE] * 3
+    + [lambda: straw_in(STRAW_FRAMES - 1)] * 3
 )
 
 def render(i):

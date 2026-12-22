@@ -2,9 +2,14 @@
  * Builds the hero pictures and the two pour videos from the master frames.
  *
  *   node scripts/build-master.mjs                     the master frames
- *   FFMPEG=path/to/ffmpeg node scripts/build-hero.mjs everything the page loads
+ *   BLENDER=path/to/blender FFMPEG=path/to/ffmpeg node scripts/build-hero.mjs
+ *                                                     everything the page loads
  *
- * Add "pictures" to skip the video, which also needs Python with NumPy.
+ * The cream is modelled in scripts/cream.py. The still picture is the last frame of the video,
+ * saved as art/hero/master-cream.png, so the two cannot differ.
+ *
+ * Add "pictures" to rebuild only the pictures from that file, or "encode" to reuse the frames
+ * already in SHAKE_WORK. The rest also needs Python with NumPy.
  * All numbers are pixels in the 1920 x 966 master.
  */
 import sharp from 'sharp';
@@ -21,7 +26,23 @@ const BOX = { left: 1240, top: 0, width: 328, height: 864 };
 const FPS = 34;
 await mkdir(OUT, { recursive: true });
 
-const finished = await sharp('art/hero/master-finished.png').removeAlpha().png().toBuffer();
+const only = process.argv[2];
+const work = process.env.SHAKE_WORK ?? (only === 'pictures' ? '' : await mkdtemp(join(tmpdir(), 'shake-')));
+if (!only) {
+  const crop = { left: 1008, top: 0, width: 724, height: H };
+  for (const name of ['empty', 'nostraw', 'finished'])
+    await writeFile(`${work}/${name}.rgb`, await sharp(`art/hero/master-${name}.png`).removeAlpha().extract(crop).raw().toBuffer());
+  await writeFile(`${work}/straw.rgba`, await sharp('art/hero/master-straw.png').ensureAlpha().extract(crop).raw().toBuffer());
+  execFileSync(process.env.BLENDER ?? 'blender', ['-b', '--factory-startup', '-P', 'scripts/cream.py', '--', `${work}/cream/f`, '0:99:1'], { stdio: 'ignore' });
+  execFileSync('python', ['scripts/build-shake.py', work], { stdio: 'inherit' });
+}
+if (only !== 'pictures') {
+  const frames = await readFile(`${work}/shake.rgb`);
+  const last = await sharp(frames.subarray(frames.length - BOX.width * BOX.height * 3), { raw: { width: BOX.width, height: BOX.height, channels: 3 } }).png().toBuffer();
+  await sharp('art/hero/master-finished.png').removeAlpha().composite([{ input: last, left: BOX.left, top: BOX.top }]).removeAlpha().toFile('art/hero/master-cream.png');
+}
+
+const finished = await sharp('art/hero/master-cream.png').removeAlpha().png().toBuffer();
 const empty = await sharp('art/hero/master-empty.png').removeAlpha().png().toBuffer();
 
 // Desktop: the photo, continued to the left by a mirrored, darkened strip.
@@ -57,16 +78,11 @@ const still = await sharp(empty).extract(BOX).png().toBuffer();
 await sharp(still).webp({ quality: 80 }).toFile(`${OUT}/empty-wide.webp`);
 await sharp(still).composite([{ input: shadeOverBox }]).webp({ quality: 80 }).toFile(`${OUT}/empty-phone.webp`);
 
-if (process.argv[2] !== 'pictures') {
+// The link preview.
+await sharp(`${OUT}/scene-wide.png`).extract({ left: 560, top: 0, width: 1840, height: H }).resize(1200, 630).jpeg({ quality: 82, mozjpeg: true }).toFile('public/share.jpg');
+
+if (only !== 'pictures') {
   const ffmpeg = process.env.FFMPEG ?? 'ffmpeg';
-  const work = process.env.SHAKE_WORK ?? (await mkdtemp(join(tmpdir(), 'shake-')));
-  if (process.argv[2] !== 'encode') {
-    const crop = { left: 1008, top: 0, width: 724, height: H };
-    for (const name of ['empty', 'nostraw', 'finished'])
-      await writeFile(`${work}/${name}.rgb`, await sharp(`art/hero/master-${name}.png`).removeAlpha().extract(crop).raw().toBuffer());
-    await writeFile(`${work}/straw.rgba`, await sharp('art/hero/master-straw.png').ensureAlpha().extract(crop).raw().toBuffer());
-    execFileSync('python', ['scripts/build-shake.py', work], { stdio: 'inherit' });
-  }
   // The phone version sits under the scene's shade, and anything coming in from above appears out of it.
   const wide = await readFile(`${work}/shake.rgb`);
   const size = BOX.width * BOX.height * 3;
