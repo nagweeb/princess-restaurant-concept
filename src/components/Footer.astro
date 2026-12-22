@@ -1,0 +1,103 @@
+---
+import { restaurant } from '../data/restaurant';
+import { navigation, site } from '../data/site';
+import { withBase } from '../utils/url';
+import Wordmark from './Wordmark.astro';
+
+const { street, city, state, zip } = restaurant.address;
+---
+
+<footer>
+  <div class="wrap top">
+    <a class="logo" href={withBase()} aria-label={`${restaurant.name}, home`}><Wordmark width={196} /></a>
+    <p>
+      <a href={restaurant.directionsUrl}>{street}, {city}, {state} {zip}</a><br />
+      <a href={restaurant.phone.href}>{restaurant.phone.display}</a>
+    </p>
+    <nav aria-label="Footer">
+      <ul>
+        {navigation.map(({ label, path }) => <li><a href={withBase(path)}>{label}</a></li>)}
+        <li><a href={restaurant.facebookUrl}>Facebook</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap bottom">
+    <p>© {new Date().getFullYear()} {restaurant.name}</p>
+    <p><a href={withBase('privacy/')}>Privacy and photo credits</a></p>
+    <p>{site.ownerApproved ? 'Website by OneMalachite Studios' : 'Unofficial design proposal by OneMalachite Studios'}</p>
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--oxblood);
+    color: #f6e9d8;
+    font-size: 1.0625rem;
+  }
+
+  .top {
+    display: grid;
+    gap: 28px;
+    padding-block: 52px 36px;
+  }
+
+  .logo {
+    justify-self: start;
+    color: var(--ivory);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration-color: transparent;
+    text-underline-offset: 5px;
+    transition: text-decoration-color 160ms var(--ease);
+  }
+
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  a:focus-visible {
+    outline-color: var(--ivory);
+  }
+
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 32px;
+    padding-block: 12px 24px;
+    font-size: 0.9375rem;
+    color: #e3cbb9;
+  }
+
+  .bottom a {
+    text-decoration-color: rgb(246 233 216 / 0.5);
+  }
+
+  .bottom p:last-child {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  @media (min-width: 1000px) {
+    .top {
+      grid-template-columns: auto auto auto;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bottom p:last-child {
+      margin-left: auto;
+    }
+  }
+</style>

@@ -1,0 +1,267 @@
+---
+import { getImage } from 'astro:assets';
+import wide from '../assets/hero/scene-wide.png';
+import phone from '../assets/hero/scene-phone.png';
+import bare from '../assets/hero/bare.webp?inline';
+import glass from '../assets/hero/glass.webp?url';
+import milk from '../assets/hero/milk.webp?url';
+import body from '../assets/hero/body.webp?url';
+import cream from '../assets/hero/cream.webp?url';
+import straw from '../assets/hero/straw.webp?url';
+import { restaurant } from '../data/restaurant';
+import { links } from '../data/site';
+import { withBase } from '../utils/url';
+
+const [wideAvif, wideWebp, phoneAvif, phoneWebp] = await Promise.all([
+  getImage({ src: wide, format: 'avif', quality: 62, widths: [1400, 1900, 2400] }),
+  getImage({ src: wide, format: 'webp', quality: 80, widths: [1400, 1900, 2400] }),
+  getImage({ src: phone, format: 'avif', quality: 62, widths: [480, 730] }),
+  getImage({ src: phone, format: 'webp', quality: 80, widths: [480, 730] }),
+]);
+const wideSizes = '(min-width: 1392px) 102vw, 1392px';
+const narrow = '(max-width: 699px)';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="scene">
+    <picture>
+      <source media={narrow} type="image/avif" srcset={phoneAvif.srcSet.attribute} sizes="100vw" />
+      <source media={narrow} type="image/webp" srcset={phoneWebp.srcSet.attribute} sizes="100vw" />
+      <source type="image/avif" srcset={wideAvif.srcSet.attribute} sizes={wideSizes} />
+      <img
+        class="photo"
+        src={wideWebp.src}
+        srcset={wideWebp.srcSet.attribute}
+        sizes={wideSizes}
+        width="2400"
+        height="966"
+        alt="A vanilla-colored milkshake in a tall fluted glass, topped with whipped cream, on a table at the Princess. A tabletop jukebox and a framed letter are behind it."
+        fetchpriority="high"
+      />
+    </picture>
+    <img class="cover" src={bare} alt="" aria-hidden="true" />
+    <canvas aria-hidden="true" data-glass={glass} data-milk={milk} data-body={body} data-cream={cream} data-straw={straw}></canvas>
+  </div>
+
+  <div class="wrap copy">
+    <p class="place">Downtown Frostburg • Since {restaurant.founded}</p>
+    <h1 id="hero-title">Meet Me at the Princess.</h1>
+    <p class="intro">Classic breakfasts, diner favorites and old&#8209;fashioned milkshakes on Main Street in Frostburg, Maryland.</p>
+    <div class="actions">
+      <a class="button" href={withBase(links.menu.path)}>Explore Our Menu</a>
+      <a class="button ghost" href={restaurant.directionsUrl}>Get Directions</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    height: clamp(560px, 41vw, 1060px);
+    background: #1b0f0a;
+    color: var(--ivory);
+  }
+
+  .scene {
+    /* The photo is 2400 x 966. The animated window starts 1720 px from its left edge. */
+    --box-left: calc(1720 / 2400 * 100%);
+    --box-width: calc(320 / 2400 * 100%);
+    --box-top: 0%;
+    --box-height: calc(880 / 966 * 100%);
+    position: absolute;
+    right: min(0px, (100vw - 1040px) * 0.5);
+    bottom: 0;
+    height: 100%;
+    min-width: 100%;
+    aspect-ratio: 2400 / 966;
+  }
+
+  .photo {
+    width: 100%;
+    height: 100%;
+  }
+
+  .cover,
+  canvas {
+    position: absolute;
+    top: var(--box-top);
+    left: var(--box-left);
+    width: var(--box-width);
+    height: var(--box-height);
+  }
+
+  /* Shown only while the shake is about to be made. If that never starts, it fades and leaves the finished photo. */
+  .cover {
+    display: none;
+  }
+
+  :global(.make-shake) .cover {
+    display: block;
+    animation: give-up 300ms 5s both;
+  }
+
+  @keyframes give-up {
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* The wood catches the light behind the end of the headline. This calms it and fades out before the glass. */
+  @media (min-width: 700px) {
+    .scene::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgb(20 10 5 / 0.3), rgb(20 10 5 / 0.5) 48%, rgb(20 10 5 / 0.5) 64%, rgb(20 10 5 / 0.2) 70%, transparent 75%);
+    }
+  }
+
+  .copy {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+  }
+
+  .place {
+    margin-bottom: 20px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #ecd9b8;
+  }
+
+  h1 {
+    max-width: 9.5em;
+    font-size: clamp(3.25rem, 6.4vw, 6.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.012em;
+  }
+
+  .intro {
+    max-width: 29em;
+    margin-top: 24px;
+    font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+    line-height: 1.5;
+    color: #f5ead6;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 32px;
+  }
+
+  .ghost {
+    border-color: rgb(255 253 247 / 0.75);
+    background: rgb(27 15 10 / 0.35);
+  }
+
+  .ghost:hover {
+    border-color: var(--ivory);
+    background: var(--ivory);
+    color: var(--espresso);
+  }
+
+  .hero :focus-visible {
+    outline-color: var(--ivory);
+  }
+
+  @media (min-width: 700px) and (max-width: 1219px) {
+    h1 {
+      max-width: 5.6em;
+    }
+
+    .intro {
+      max-width: 21em;
+    }
+  }
+
+  @media (max-width: 699px) {
+    .hero {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 730 / 1420;
+      min-height: 700px;
+      max-height: 900px;
+    }
+
+    .scene {
+      --box-left: calc(340 / 730 * 100%);
+      --box-width: calc(320 / 730 * 100%);
+      --box-height: calc(1420 / 1446 * 100%);
+      right: auto;
+      bottom: 0;
+      left: 50%;
+      width: 100%;
+      min-width: 0;
+      height: auto;
+      aspect-ratio: 730 / 1446;
+      transform: translateX(-50%);
+    }
+
+    .cover {
+      top: calc(540 / 1446 * 100%);
+      height: calc(880 / 1446 * 100%);
+    }
+
+    .copy {
+      justify-content: flex-start;
+      padding-top: 28px;
+    }
+
+    .place {
+      margin-bottom: 12px;
+      font-size: 0.8125rem;
+    }
+
+    h1 {
+      font-size: clamp(2.75rem, 13.4vw, 3.75rem);
+    }
+
+    .intro {
+      margin-top: 14px;
+      font-size: 1.0625rem;
+    }
+
+    .actions {
+      flex-wrap: nowrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .actions .button {
+      flex: 1;
+      padding-inline: 10px;
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .place {
+      letter-spacing: 0.06em;
+    }
+
+    .actions .button {
+      padding-inline: 6px;
+      font-size: 0.9375rem;
+    }
+  }
+</style>
+
+<script>
+  import { playShake } from '../scripts/shake';
+
+  const scene = document.querySelector<HTMLElement>('.scene');
+  if (scene && document.documentElement.classList.contains('make-shake')) {
+    const finish = () => document.documentElement.classList.remove('make-shake');
+    playShake(scene).then(finish, () => {
+      scene.querySelector('canvas')?.remove();
+      finish();
+    });
+  }
+</script>

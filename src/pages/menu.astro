@@ -1,0 +1,301 @@
+---
+import { Picture } from 'astro:assets';
+import Dishes from '../components/Dishes.astro';
+import Icon from '../components/Icon.astro';
+import { menu } from '../data/menu';
+import { restaurant } from '../data/restaurant';
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Menu | Princess Restaurant, Frostburg, MD"
+  description="Omelettes and home fries, the Princess Burger, hot sandwiches, dinner platters, hand-dipped milkshakes and homemade pie at the Princess in Frostburg, Maryland."
+>
+  <div class="wrap page">
+    <header class="intro">
+      <h1>The menu</h1>
+      <p>
+        For today’s pies and prices, call <a class="text-link" href={restaurant.phone.href}>{restaurant.phone.display}</a>. Tell your
+        server about any food allergy.
+      </p>
+    </header>
+
+    <nav class="categories" aria-label="Menu categories">
+      <ul>
+        {menu.map((section) => <li><a href={`#${section.id}`}>{section.short ?? section.title}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="list">
+      {
+        menu.map((section) => (
+          <section id={section.id} aria-labelledby={`${section.id}-title`}>
+            <div class:list={['lead', { pictured: section.photo }]}>
+              <div class="head">
+                <h2 id={`${section.id}-title`}>{section.title}</h2>
+                {section.note && <p class="note">{section.note}</p>}
+              </div>
+              {section.photo && (
+                <Picture
+                  src={section.photo.src}
+                  alt={section.photo.alt}
+                  formats={['avif', 'webp']}
+                  widths={[420, section.photo.src.width]}
+                  sizes="(min-width: 1000px) 500px, (min-width: 700px) 50vw, 100vw"
+                  loading="lazy"
+                />
+              )}
+              <Dishes items={section.groups[0].items} split={section.photo ? 2 : 0} />
+            </div>
+            {section.groups.slice(1).map((group) => (
+              <div class="group">
+                <h3>{group.title}</h3>
+                {group.note && <p class="note">{group.note}</p>}
+                <Dishes items={group.items} />
+              </div>
+            ))}
+          </section>
+        ))
+      }
+    </div>
+  </div>
+
+  <a class="to-top" href="#main" aria-label="Back to the top of the menu"><Icon name="up" /></a>
+</Base>
+
+<style>
+  .page {
+    padding-block: clamp(40px, 5vw, 72px) var(--section);
+  }
+
+  .intro {
+    display: grid;
+    gap: 14px;
+    margin-bottom: clamp(24px, 4vw, 56px);
+  }
+
+  h1 {
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    line-height: 1;
+  }
+
+  .intro p {
+    max-width: 48em;
+  }
+
+  .categories a {
+    display: flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-weight: 500;
+    font-size: 1.0625rem;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 160ms var(--ease), box-shadow 160ms var(--ease);
+  }
+
+  .categories a:hover {
+    color: var(--cherry-deep);
+  }
+
+  .categories a[aria-current] {
+    color: var(--cherry-deep);
+    font-weight: 600;
+  }
+
+  section + section {
+    margin-top: clamp(56px, 6vw, 88px);
+  }
+
+  h2 {
+    color: var(--cherry-deep);
+    font-size: clamp(2.125rem, 1.7rem + 1.6vw, 3rem);
+  }
+
+  .lead {
+    display: grid;
+    gap: 24px 48px;
+  }
+
+  .lead :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    border-radius: 3px;
+    object-fit: cover;
+    object-position: 50% 80%;
+  }
+
+  .note {
+    margin-top: 8px;
+    color: var(--cocoa);
+  }
+
+  .group {
+    margin-top: 40px;
+  }
+
+  h3 {
+    font-size: 1.75rem;
+  }
+
+  .group :global(.dishes) {
+    margin-top: 14px;
+  }
+
+  .to-top {
+    position: fixed;
+    z-index: 30;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 3px;
+    background: var(--oxblood);
+    color: var(--ivory);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 160ms var(--ease), visibility 160ms, background-color 160ms var(--ease);
+  }
+
+  .to-top[data-shown] {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .to-top:hover {
+    background: var(--cherry);
+  }
+
+  /* The first list starts under its heading, and the photo tops the second column. */
+  @media (min-width: 700px) {
+    .pictured {
+      grid-template: 'head photo' auto 'first photo' auto 'first second' 1fr / 1fr 1fr;
+      row-gap: 0;
+    }
+
+    .pictured .head {
+      grid-area: head;
+      margin-bottom: 22px;
+    }
+
+    .pictured > :global(picture) {
+      grid-area: photo;
+      margin-bottom: 26px;
+    }
+
+    .pictured > :global(.dishes:nth-of-type(1)) {
+      grid-area: first;
+    }
+
+    .pictured > :global(.dishes:nth-of-type(2)) {
+      grid-area: second;
+    }
+  }
+
+  @media (max-width: 999px) {
+    :global(html:has(.categories)) {
+      scroll-padding-top: calc(var(--header) + 72px);
+    }
+
+    .categories {
+      position: sticky;
+      z-index: 20;
+      top: var(--header);
+      margin: 0 calc(-1 * var(--gutter)) 36px;
+      background: var(--cream);
+      border-block: 1px solid var(--line);
+    }
+
+    .categories ul {
+      position: relative;
+      display: flex;
+      gap: 26px;
+      overflow-x: auto;
+      padding-inline: var(--gutter);
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+
+    .categories a {
+      min-height: 52px;
+    }
+
+    .categories a:focus-visible {
+      outline-offset: -4px;
+    }
+
+    .categories a[aria-current] {
+      box-shadow: inset 0 -3px 0 var(--cherry);
+    }
+  }
+
+  @media (min-width: 1000px) {
+    :global(html:has(.categories)) {
+      scroll-padding-top: calc(var(--header) + 40px);
+    }
+
+    .page {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      column-gap: clamp(40px, 6vw, 88px);
+    }
+
+    .intro {
+      grid-column: 1 / -1;
+    }
+
+    .categories {
+      position: sticky;
+      top: calc(var(--header) + 28px);
+      align-self: start;
+    }
+
+    .categories a[aria-current] {
+      box-shadow: inset 2px 0 0 var(--cherry);
+    }
+
+    .categories a {
+      padding-left: 16px;
+      box-shadow: inset 1px 0 0 var(--line);
+    }
+  }
+</style>
+
+<script>
+  const list = document.querySelector<HTMLElement>('.categories ul')!;
+  const links = new Map([...list.querySelectorAll('a')].map((link) => [link.hash.slice(1), link]));
+  const sections = [...document.querySelectorAll<HTMLElement>('.list > section')];
+  const toTop = document.querySelector<HTMLElement>('.to-top')!;
+  let current = '';
+
+  const mark = () => {
+    toTop.toggleAttribute('data-shown', scrollY > innerHeight);
+    const line = innerHeight * 0.35;
+    const atEnd = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+    const section = atEnd ? sections.at(-1) : sections.findLast((item) => item.getBoundingClientRect().top <= line);
+    const id = section?.id ?? '';
+    if (id === current) return;
+    links.get(current)?.removeAttribute('aria-current');
+    current = id;
+    const link = links.get(id);
+    link?.setAttribute('aria-current', 'true');
+    // Keeps the current category in view in the sideways row on phones.
+    if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: link ? link.offsetLeft - 20 : 0 });
+  };
+
+  let queued = false;
+  const onScroll = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      mark();
+    });
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  mark();
+</script>

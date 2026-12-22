@@ -1,0 +1,23 @@
+---
+/** Keeps [data-status], [data-today] and the current [data-weekday] row right. Use once per page. */
+import { hours, hoursExceptions, restaurant } from '../data/restaurant';
+---
+
+<script type="application/json" id="hours-data" set:html={JSON.stringify({ hours, hoursExceptions, timeZone: restaurant.timeZone })} />
+
+<script>
+  import { getStatus } from '../utils/hours';
+
+  const { hours, hoursExceptions, timeZone } = JSON.parse(document.querySelector('#hours-data')!.textContent!);
+  const fill = (selector: string, text: string) => document.querySelectorAll(selector).forEach((node) => (node.textContent = text));
+  const update = () => {
+    const status = getStatus(new Date(), timeZone, hours, hoursExceptions);
+    fill('[data-status]', status.text);
+    fill('[data-today]', status.today);
+    for (const row of document.querySelectorAll<HTMLElement>('[data-weekday]'))
+      row.toggleAttribute('data-now', Number(row.dataset.weekday) === status.weekday);
+  };
+  update();
+  setInterval(update, 60_000);
+  document.addEventListener('visibilitychange', () => document.hidden || update());
+</script>

@@ -1,0 +1,71 @@
+---
+import type { MenuItem } from '../data/menu';
+
+interface Props {
+  items: MenuItem[];
+  /** Sets two separate lists, the first longer by this many dishes, to make room for a photo above the second. */
+  split?: number;
+}
+
+const { items, split = 0 } = Astro.props;
+const middle = Math.min(items.length, Math.ceil(items.length / 2) + split);
+const lists = split ? [items.slice(0, middle), items.slice(middle)] : [items];
+---
+
+{
+  lists.map((list) => (
+    <ul class:list={['dishes', { columns: !split }]}>
+      {list.map((item) => (
+        <li>
+          <p class="name">
+            <span>{item.name}</span>
+            {item.price && <span class="price">{item.price}</span>}
+          </p>
+          {item.text && <p class="text">{item.text}</p>}
+        </li>
+      ))}
+    </ul>
+  ))
+}
+
+<style>
+  li {
+    padding-bottom: 16px;
+    break-inside: avoid;
+  }
+
+  .name {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    font-weight: 600;
+    font-size: 1.1875rem;
+    line-height: 1.35;
+  }
+
+  .price {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text {
+    max-width: 30em;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    color: var(--cocoa);
+  }
+
+  .dishes + .dishes {
+    margin-top: -24px;
+  }
+
+  @media (min-width: 700px) {
+    .columns {
+      columns: 2;
+      column-gap: 48px;
+    }
+
+    .dishes + .dishes {
+      margin-top: 0;
+    }
+  }
+</style>

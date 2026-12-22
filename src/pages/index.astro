@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Catering from '../components/Catering.astro';
+import Counter from '../components/Counter.astro';
+import HeroShake from '../components/HeroShake.astro';
+import InfoStrip from '../components/InfoStrip.astro';
+import Story from '../components/Story.astro';
+import Visit from '../components/Visit.astro';
+---
+
+<Base
+  title="Princess Restaurant | Diner on Main Street, Frostburg, MD"
+  description="Breakfast, burgers, homemade pie and hand-dipped milkshakes at 12 W Main Street, Frostburg, Maryland. Family-run since 1939."
+>
+  <script is:inline slot="head">
+    // The shake is made once on arrival. Not for reduced motion, data saving, links to a section, or a return from another page here.
+    (() => {
+      const entry = performance.getEntriesByType('navigation')[0];
+      const returning = entry?.type === 'back_forward' || (entry?.type === 'navigate' && document.referrer.startsWith(location.origin));
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData || location.hash || returning) return;
+      document.documentElement.classList.add('make-shake');
+    })();
+  </script>
+  <HeroShake />
+  <InfoStrip />
+  <Counter />
+  <Story />
+  <Catering />
+  <Visit />
+</Base>

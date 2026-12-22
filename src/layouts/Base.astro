@@ -1,0 +1,54 @@
+---
+import '../styles/global.css';
+import caslon from '@fontsource-variable/libre-caslon-condensed/files/libre-caslon-condensed-latin-wght-normal.woff2?url';
+import franklin from '@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2?url';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import StructuredData from '../components/StructuredData.astro';
+import { site } from '../data/site';
+import { withBase } from '../utils/url';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(withBase('share.jpg'), Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {site.ownerApproved ? <link rel="canonical" href={url} /> : <meta name="robots" content="noindex, nofollow, noarchive" />}
+    <meta name="theme-color" content="#fffdf7" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={caslon} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={franklin} as="font" type="font/woff2" crossorigin />
+    {site.ownerApproved && <StructuredData />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <Header />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

@@ -1,0 +1,120 @@
+---
+import { Picture } from 'astro:assets';
+import booths from '../assets/photos/booths.jpg';
+import storefront from '../assets/photos/storefront-then-now.jpg';
+import { links } from '../data/site';
+import { withBase } from '../utils/url';
+import Plaque from './Plaque.astro';
+---
+
+<section class="story" id="story" aria-labelledby="truman-title">
+  <div class="wrap truman">
+    <div class="copy">
+      <p class="date"><time datetime="1953-06-21">June 21, 1953</time></p>
+      <h2 id="truman-title">A booth fit for a president</h2>
+      <p>
+        Five months after leaving the White House, Harry and Bess Truman were on a road trip, driving themselves. On Father’s Day they
+        pulled into Frostburg and sat down at the Princess for a chicken dinner.
+      </p>
+      <p>
+        Mrs. Truman later wrote to thank the Pappas family. Her letter still hangs by the booth, over a jukebox and a small brass
+        plate.
+      </p>
+      <Plaque />
+    </div>
+    <Picture
+      src={booths}
+      alt="The dining room: oxblood vinyl booths with wood frames along a paneled wall, facing chrome stools at the counter."
+      formats={['avif', 'webp']}
+      widths={[420, 700]}
+      sizes="(min-width: 900px) 46vw, 100vw"
+      loading="lazy"
+    />
+  </div>
+
+  <div class="wrap family">
+    <Picture
+      src={storefront}
+      alt="A hand holds a framed black-and-white photograph of the old Princess storefront in front of the same building today."
+      formats={['avif', 'webp']}
+      widths={[480, 800, 1200, 1600]}
+      sizes="(min-width: 900px) 58vw, 100vw"
+      loading="lazy"
+    />
+    <div class="copy">
+      <h2>Four generations of Pappases</h2>
+      <p>
+        George Pappas Sr. opened the Princess in the spring of 1939 as a confectionery, with homemade candy and a businessman’s
+        luncheon. The candy cases later made way for booths, and the soups and sandwiches grew into full meals.
+      </p>
+      <p>Lauren Pappas, the fourth generation, has owned it since 2016.</p>
+      <a class="text-link more" href={withBase(links.story.path)}>Read the full story</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .story {
+    background: var(--ivory);
+    border-block: 1px solid var(--line);
+    padding-block: var(--section);
+  }
+
+  .truman,
+  .family {
+    display: grid;
+    gap: 36px;
+    align-items: center;
+  }
+
+  .family {
+    margin-top: var(--section);
+  }
+
+  .copy {
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+    max-width: 34em;
+  }
+
+  .more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .date {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 1.625rem;
+    line-height: 1;
+    color: var(--cherry);
+  }
+
+  .story :global(img) {
+    width: 100%;
+    border-radius: 3px;
+    object-fit: cover;
+  }
+
+  .truman :global(img) {
+    aspect-ratio: 3 / 2;
+  }
+
+  .family :global(img) {
+    aspect-ratio: 3 / 2;
+  }
+
+  @media (min-width: 900px) {
+    .truman {
+      grid-template-columns: 6fr 6fr;
+      gap: clamp(48px, 7vw, 104px);
+    }
+
+    .family {
+      grid-template-columns: 7fr 5fr;
+      gap: clamp(40px, 5vw, 72px);
+    }
+  }
+</style>

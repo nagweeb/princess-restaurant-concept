@@ -1,0 +1,265 @@
+---
+import { navigation } from '../data/site';
+import { restaurant } from '../data/restaurant';
+import { withBase } from '../utils/url';
+import Icon from './Icon.astro';
+import Wordmark from './Wordmark.astro';
+
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const items = navigation.map(({ label, path }) => ({
+  label,
+  href: withBase(path),
+  current: here === withBase(path),
+}));
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="logo" translate="no" href={withBase()} aria-label={`${restaurant.name}, home`}><Wordmark width={196} /></a>
+    <nav class="links" aria-label="Main">
+      <ul>
+        {items.map((item) => <li><a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="phone" href={restaurant.phone.href} aria-label={`Call ${restaurant.phone.display}`}>
+      <Icon name="phone" /><span>{restaurant.phone.display}</span>
+    </a>
+    <button class="toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">
+      <span class="lines" aria-hidden="true"></span><span class="label">Menu</span>
+    </button>
+  </div>
+  <nav class="mobile" id="mobile-menu" aria-label="Main" hidden>
+    <ul class="wrap">
+      {items.map((item) => <li><a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a></li>)}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    z-index: 40;
+    top: 0;
+    background: var(--ivory);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    height: var(--header);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    margin-right: auto;
+    color: var(--oxblood);
+  }
+
+  .logo :global(.sub) {
+    fill: var(--espresso);
+  }
+
+  .links ul {
+    display: flex;
+    gap: clamp(20px, 2.8vw, 40px);
+  }
+
+  .links a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-weight: 500;
+    font-size: 1.0625rem;
+    text-decoration: none;
+    box-shadow: inset 0 0 0 transparent;
+    transition: color 160ms var(--ease), box-shadow 160ms var(--ease);
+  }
+
+  .links a:hover {
+    color: var(--cherry-deep);
+  }
+
+  .links a:hover,
+  .links a[aria-current] {
+    box-shadow: inset 0 -2px 0 var(--cherry);
+  }
+
+  .phone {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    margin-left: clamp(24px, 3vw, 44px);
+    padding: 0 18px;
+    border: 1.5px solid var(--cherry);
+    border-radius: 3px;
+    color: var(--cherry-deep);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+
+  .phone:hover {
+    background: var(--cherry);
+    color: var(--ivory);
+  }
+
+  .phone :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+
+  .toggle {
+    display: none;
+  }
+
+  @media (max-width: 899px) {
+    .bar {
+      gap: 10px;
+    }
+
+    .logo :global(svg) {
+      width: 156px;
+      height: auto;
+    }
+
+    .links {
+      display: none;
+    }
+
+    .phone {
+      justify-content: center;
+      flex: none;
+      width: 48px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .phone span {
+      display: none;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 3px;
+      background: none;
+      color: var(--espresso);
+      font: 600 1rem/1 var(--text);
+      cursor: pointer;
+    }
+
+    .lines,
+    .lines::before,
+    .lines::after {
+      width: 18px;
+      height: 1.5px;
+      background: currentColor;
+      transition: transform 200ms var(--ease), background-color 200ms var(--ease);
+    }
+
+    .lines {
+      position: relative;
+    }
+
+    .lines::before,
+    .lines::after {
+      position: absolute;
+      left: 0;
+      content: '';
+    }
+
+    .lines::before {
+      transform: translateY(-6px);
+    }
+
+    .lines::after {
+      transform: translateY(6px);
+    }
+
+    [aria-expanded='true'] .lines {
+      background: transparent;
+    }
+
+    [aria-expanded='true'] .lines::before {
+      background: currentColor;
+      transform: rotate(45deg);
+    }
+
+    [aria-expanded='true'] .lines::after {
+      transform: rotate(-45deg);
+    }
+
+    .mobile {
+      overflow-y: auto;
+      max-height: calc(100dvh - var(--header));
+      overscroll-behavior: contain;
+      position: absolute;
+      inset: 100% 0 auto;
+      padding-block: 8px 20px;
+      background: var(--ivory);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 18px 30px rgb(48 36 31 / 0.14);
+    }
+
+    .mobile li + li {
+      border-top: 1px solid var(--line);
+    }
+
+    .mobile a {
+      display: flex;
+      align-items: center;
+      min-height: 60px;
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: 1.625rem;
+      text-decoration: none;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .logo :global(svg) {
+      width: 128px;
+    }
+
+    .toggle {
+      padding-inline: 10px;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .mobile {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.toggle')!;
+  const menu = document.querySelector<HTMLElement>('#mobile-menu')!;
+  const setOpen = (open: boolean) => {
+    button.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+  };
+  button.addEventListener('click', () => setOpen(Boolean(menu.hidden)));
+  menu.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || menu.hidden) return;
+    setOpen(false);
+    button.focus();
+  });
+  document.addEventListener('click', (event) => {
+    if (!menu.hidden && !(event.target as Element).closest('.site-header')) setOpen(false);
+  });
+</script>

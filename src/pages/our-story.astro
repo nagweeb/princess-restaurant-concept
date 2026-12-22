@@ -1,0 +1,352 @@
+---
+import { Picture } from 'astro:assets';
+import booths from '../assets/photos/booths.jpg';
+import candy from '../assets/photos/candy-making.jpg';
+import chocolates from '../assets/photos/chocolates.jpg';
+import counter from '../assets/photos/counter.jpg';
+import cruise from '../assets/photos/cruise-night.jpg';
+import storefront from '../assets/photos/storefront-then-now.jpg';
+import Plaque from '../components/Plaque.astro';
+import { links } from '../data/site';
+import Base from '../layouts/Base.astro';
+import { withBase } from '../utils/url';
+
+const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
+---
+
+<Base
+  title="Our Story | Princess Restaurant, Frostburg, MD Since 1939"
+  description="From a 1939 candy shop to a Main Street diner: four generations of the Pappas family, a presidential Father’s Day dinner, and hand-dipped Easter chocolates."
+>
+  <article>
+    <header class="wrap opening">
+      <h1>A Main Street Tradition Since 1939</h1>
+      <p>One family, one counter, and a recipe book that began with candy.</p>
+    </header>
+    <figure class="wrap wide">
+      <Picture
+        src={storefront}
+        alt="A hand holds a framed black-and-white photograph of the old Princess storefront in front of the same building today."
+        {formats}
+        widths={[480, 800, 1200, 1600]}
+        sizes="(min-width: 1408px) 1280px, 100vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <figcaption>The old storefront, held up to the one on Main Street today.</figcaption>
+    </figure>
+
+    <section class="wrap chapter">
+      <p class="year"><time datetime="1939">1939</time></p>
+      <div class="text">
+        <h2>It started with candy</h2>
+        <p>
+          George Pappas Sr. opened the Princess in the spring of 1939. It was a confectionery first, with cases full of homemade
+          candy. For the lunch crowd there was a “Businessman’s Luncheon” of soup, sandwiches and something from the
+          fountain.
+        </p>
+        <p>
+          Main Street was the National Road, and until the interstate was built late in the century, the highway ran right past the
+          window.
+        </p>
+      </div>
+    </section>
+
+    <section class="wrap chapter">
+      <p class="year"><time datetime="1945">1940s</time></p>
+      <div class="text">
+        <h2>Booths where the candy cases stood</h2>
+        <p>
+          George Pappas Jr. joined his father in the middle of the decade. The candy cases gave way to booths and tables, and lunch
+          grew into full meals.
+        </p>
+        <p>
+          The long counter still has its row of chrome stools, and the burgundy booths still have a jukebox at the end of each table.
+          Most of the jukeboxes have gone quiet. They have kept their seats anyway.
+        </p>
+      </div>
+      <figure class="photo">
+        <Picture
+          src={counter}
+          alt="The long counter with chrome stools and oxblood seats, under a shelf of old glass bottles."
+          {formats}
+          widths={[480, 800, 1200, 1600]}
+          sizes="(min-width: 900px) 840px, 100vw"
+          loading="lazy"
+        />
+      </figure>
+    </section>
+
+    <section class="truman" aria-labelledby="truman-title">
+      <div class="wrap">
+        <div class="text">
+          <p class="year"><time datetime="1953-06-21">June 21, 1953</time></p>
+          <h2 id="truman-title">The Trumans stop for dinner</h2>
+          <p>
+            Harry Truman had been out of the White House for five months. He and Bess were on a road trip in their own car, with Harry
+            at the wheel, when they reached Frostburg on Father’s Day. They took a booth at the Princess and ordered chicken.
+          </p>
+          <p>
+            A year later Mrs. Truman wrote to thank the family for a telegram. The letter is framed on the wall by the booth, and this
+            is what the brass plate says:
+          </p>
+          <Plaque />
+        </div>
+        <Picture
+          src={booths}
+          alt="Oxblood vinyl booths with wood frames along a paneled wall, facing chrome stools at the counter."
+          {formats}
+          widths={[420, 700]}
+          sizes="(min-width: 900px) 46vw, 100vw"
+          loading="lazy"
+        />
+      </div>
+    </section>
+
+    <section class="wrap chapter">
+      <p class="year"><time datetime="1981">1981</time></p>
+      <div class="text">
+        <h2>A second room, and a catering business</h2>
+        <p>
+          George Jr. and his wife, Dorothy, ran the Princess from 1963. In 1981 it passed to their son George W. and his wife, Sheila.
+          They added the dining room, which is now half the restaurant, and began <a class="text-link"
+            href={withBase(links.catering.path)}>catering</a
+          >.
+        </p>
+      </div>
+    </section>
+
+    <section class="wrap candy">
+      <Picture
+        src={candy}
+        alt="A candy maker in a cap and apron dips chocolate eggs by hand."
+        {formats}
+        widths={[420, 744]}
+        sizes="(min-width: 900px) 40vw, 100vw"
+        loading="lazy"
+      />
+      <div>
+        <div class="text">
+          <h2>The candy never quite left</h2>
+          <p>
+            Every spring the Princess goes back to its first trade. Easter eggs are dipped by hand from the family’s recipes, and some
+            of the molds date to the 1920s. The peanut butter with butterscotch is an original.
+          </p>
+        </div>
+        <Picture
+          src={chocolates}
+          alt="Freshly dipped milk chocolate eggs setting on white paper."
+          {formats}
+          widths={[420, 744]}
+          sizes="(min-width: 900px) 48vw, 100vw"
+          loading="lazy"
+        />
+      </div>
+    </section>
+
+    <section class="wrap chapter last">
+      <p class="year"><time datetime="2016">2016</time></p>
+      <div class="text">
+        <h2>The fourth generation</h2>
+        <p>
+          Lauren Pappas, the daughter of George W. and Sheila, came to work at the Princess in 2014 and became its owner in January
+          2016. She added holiday super shakes, first made for the town’s Shamrock Shuffle.
+        </p>
+        <p>
+          The Princess joins in Storybook Holiday and Small Business Saturday, and sponsors local schools and events. Frostburg State
+          University is about four blocks away. Some of the regulars are fourth-generation too.
+        </p>
+        <p class="next">
+          <a class="button" href={withBase(links.menu.path)}>See the Menu</a>
+          <a class="button outline" href={withBase(links.visit.path)}>Plan a Visit</a>
+        </p>
+      </div>
+      <figure class="photo tall">
+        <Picture
+          src={cruise}
+          alt="People sit along the sidewalk under the lit Princess Restaurant sign at dusk, with a 1930s car parked in front."
+          {formats}
+          widths={[420, 750]}
+          sizes="(min-width: 1200px) 34vw, 100vw"
+          loading="lazy"
+        />
+      </figure>
+    </section>
+  </article>
+</Base>
+
+<style>
+  article {
+    padding-block: clamp(40px, 5vw, 72px) var(--section);
+  }
+
+  .opening {
+    display: grid;
+    gap: 20px;
+    margin-bottom: clamp(28px, 4vw, 52px);
+  }
+
+  h1 {
+    max-width: 11em;
+    font-size: clamp(2.75rem, 6.6vw, 5.5rem);
+    line-height: 1;
+  }
+
+  .opening p {
+    max-width: 34em;
+    font-size: 1.3125rem;
+    line-height: 1.5;
+    color: var(--cocoa);
+  }
+
+  article :global(img) {
+    width: 100%;
+    border-radius: 3px;
+    object-fit: cover;
+  }
+
+  .wide :global(img) {
+    aspect-ratio: 16 / 9;
+    object-position: 50% 40%;
+  }
+
+  figcaption {
+    margin-top: 12px;
+    font-size: 1rem;
+    color: var(--cocoa);
+  }
+
+  .chapter {
+    display: grid;
+    gap: 14px 32px;
+    margin-top: var(--section);
+  }
+
+  .year {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: clamp(2.375rem, 1.7rem + 2.6vw, 3.5rem);
+    line-height: 1.06;
+    color: var(--cherry);
+  }
+
+  .text {
+    display: grid;
+    gap: 18px;
+    max-width: 36em;
+  }
+
+  .photo {
+    margin-top: 22px;
+  }
+
+  .truman {
+    margin-top: var(--section);
+    padding-block: var(--section);
+    background: var(--oxblood);
+    color: #f8ecdc;
+  }
+
+  .truman .wrap {
+    display: grid;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .truman .year {
+    font-size: 1.625rem;
+    color: #e7c793;
+  }
+
+  .truman :global(img) {
+    aspect-ratio: 3 / 2;
+  }
+
+  .candy {
+    display: grid;
+    gap: 36px;
+    margin-top: var(--section);
+  }
+
+  .candy > div {
+    display: grid;
+    gap: 36px;
+  }
+
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .tall :global(img) {
+    aspect-ratio: 4 / 5;
+  }
+
+  @media (min-width: 600px) and (max-width: 1199px) {
+    .tall :global(img) {
+      aspect-ratio: 3 / 2;
+      object-position: 50% 30%;
+    }
+  }
+
+  @media (min-width: 600px) and (max-width: 899px) {
+    .candy > :global(picture img) {
+      aspect-ratio: 5 / 4;
+      object-position: 50% 80%;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .chapter {
+      grid-template-columns: repeat(12, 1fr);
+    }
+
+    .chapter .year {
+      grid-column: 1 / 5;
+    }
+
+    .chapter .text {
+      grid-column: 5 / 12;
+    }
+
+    .photo {
+      grid-column: 5 / 13;
+    }
+
+    .truman .wrap {
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(48px, 7vw, 104px);
+    }
+
+    .candy {
+      grid-template-columns: 5fr 7fr;
+      gap: clamp(40px, 5vw, 72px);
+    }
+
+    .candy > :global(picture) {
+      display: flex;
+    }
+
+    .candy > :global(picture img) {
+      height: 100%;
+    }
+
+    .candy > div {
+      align-content: space-between;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .last .text {
+      grid-column: 5 / 9;
+      align-content: start;
+    }
+
+    .last .photo {
+      grid-column: 9 / 13;
+      margin-top: 0;
+    }
+  }
+</style>

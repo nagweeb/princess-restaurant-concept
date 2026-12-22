@@ -1,0 +1,13 @@
+---
+import { wordmark } from '../data/wordmark';
+interface Props {
+  width: number;
+}
+const [, , w, h] = wordmark.viewBox.split(' ').map(Number);
+const { width } = Astro.props;
+---
+
+<svg viewBox={wordmark.viewBox} width={width} height={Math.round((width * h) / w)} fill="currentColor" aria-hidden="true">
+  <path d={wordmark.name}></path>
+  <path d={wordmark.sub} class="sub"></path>
+</svg>

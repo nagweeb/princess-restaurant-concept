@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { withBase } from '../utils/url';
+---
+
+<Base title="Page not found | Princess Restaurant" description="This page could not be found.">
+  <div class="wrap section">
+    <h1>That page isn’t on the menu</h1>
+    <p>The address may be out of date.</p>
+    <a class="button" href={withBase()}>Back to the Homepage</a>
+  </div>
+</Base>
+
+<style>
+  div {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 3.75rem);
+    line-height: 1.05;
+  }
+</style>

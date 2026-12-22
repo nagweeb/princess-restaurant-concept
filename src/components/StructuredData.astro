@@ -1,0 +1,27 @@
+---
+/** Added to the page only once the owner has approved the site. */
+import { hours, restaurant } from '../data/restaurant';
+import { withBase } from '../utils/url';
+
+const { street, city, state, zip } = restaurant.address;
+const data = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: restaurant.name,
+  url: new URL(withBase(), Astro.site).href,
+  image: new URL(withBase('share.jpg'), Astro.site).href,
+  telephone: '+1-301-689-1680',
+  servesCuisine: 'American',
+  foundingDate: String(restaurant.founded),
+  address: { '@type': 'PostalAddress', streetAddress: street, addressLocality: city, addressRegion: state, postalCode: zip, addressCountry: 'US' },
+  geo: { '@type': 'GeoCoordinates', ...restaurant.geo },
+  hasMap: restaurant.directionsUrl,
+  openingHoursSpecification: hours
+    .filter((day) => day.open)
+    .map((day) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: day.name, opens: day.open, closes: day.close })),
+  hasMenu: new URL(withBase('menu/'), Astro.site).href,
+  sameAs: [restaurant.facebookUrl],
+};
+---
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />
