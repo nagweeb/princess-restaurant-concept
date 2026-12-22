@@ -56,14 +56,22 @@ await sharp({ create: { width: W + EXTRA, height: H, channels: 3, background: '#
   .png()
   .toFile(`${OUT}/scene-wide.png`);
 
-// Phone: the panelling's vertical grain is drawn upward to make room for the headline.
-const PHONE = { left: 865, width: 800, height: 880, extra: 690 };
+// Phone: the glass stands in the middle, and the panelling's vertical grain is drawn upward to make room for the headline.
+// The master ends 72 px short on the right, so its blurred edge is mirrored. The shade is measured from the photo's top
+// edge: moving it against the glass would mean encoding the phone video again.
+const PHONE = { left: 752, width: 1240, height: 880, extra: 1020 };
 const phoneHeight = PHONE.height + PHONE.extra;
 const phoneShade = Buffer.from(
-  `<svg width="${PHONE.width}" height="${phoneHeight}"><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#1b0d07" stop-opacity=".9"/><stop offset=".36" stop-color="#1b0d07" stop-opacity=".74"/><stop offset=".53" stop-color="#1b0d07" stop-opacity="0"/></linearGradient><rect width="100%" height="100%" fill="url(#g)"/></svg>`,
+  `<svg width="${PHONE.width}" height="${phoneHeight}"><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${PHONE.extra - 690}" y2="${PHONE.extra + 880}"><stop offset="0" stop-color="#1b0d07" stop-opacity=".9"/><stop offset=".36" stop-color="#1b0d07" stop-opacity=".74"/><stop offset=".53" stop-color="#1b0d07" stop-opacity="0"/></linearGradient><rect width="100%" height="100%" fill="url(#g)"/></svg>`,
 );
-const column = await sharp(finished).extract({ left: PHONE.left, top: 0, width: PHONE.width, height: PHONE.height }).toBuffer();
-const grain = await sharp(finished)
+const past = PHONE.left + PHONE.width - W;
+const edge = await sharp(finished).extract({ left: W - past, top: 0, width: past, height: H }).flop().toBuffer();
+const broad = await sharp({ create: { width: W + past, height: H, channels: 3, background: '#1b0f0a' } })
+  .composite([{ input: finished, left: 0, top: 0 }, { input: edge, left: W, top: 0 }])
+  .png()
+  .toBuffer();
+const column = await sharp(broad).extract({ left: PHONE.left, top: 0, width: PHONE.width, height: PHONE.height }).toBuffer();
+const grain = await sharp(broad)
   .extract({ left: PHONE.left, top: 0, width: PHONE.width, height: 26 })
   .resize(PHONE.width, PHONE.extra + 2, { fit: 'fill', kernel: 'cubic' })
   .toBuffer();

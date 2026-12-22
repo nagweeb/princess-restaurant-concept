@@ -9,7 +9,7 @@ const START_BY = 4000;
 /** Where the video sits in each scene, in the scene's own pixels. scripts/build-hero.mjs uses the same numbers. */
 const SIZE = { width: 328, height: 864 };
 const WIDE = { scene: 2400, left: 1720, top: 0 };
-const PHONE = { scene: 800, left: 375, top: 690 };
+const PHONE = { scene: 1240, left: 488, top: 1020 };
 
 const once = (target: EventTarget, name: string) => new Promise<void>((resolve) => target.addEventListener(name, () => resolve(), { once: true }));
 const failure = (video: HTMLVideoElement) => new Promise<never>((_, reject) => video.addEventListener('error', () => reject(video.error), { once: true }));

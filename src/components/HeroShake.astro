@@ -13,8 +13,8 @@ import { withBase } from '../utils/url';
 const [wideAvif, wideWebp, phoneAvif, phoneWebp] = await Promise.all([
   getImage({ src: wide, format: 'avif', quality: 70, widths: [1400, 1900, 2400] }),
   getImage({ src: wide, format: 'webp', quality: 80, widths: [1400, 1900, 2400] }),
-  getImage({ src: phone, format: 'avif', quality: 70, widths: [480, 800] }),
-  getImage({ src: phone, format: 'webp', quality: 80, widths: [480, 800] }),
+  getImage({ src: phone, format: 'avif', quality: 70, widths: [640, 1240] }),
+  getImage({ src: phone, format: 'webp', quality: 80, widths: [640, 1240] }),
 ]);
 const wideSizes = '(min-width: 1392px) 102vw, 1392px';
 const narrow = '(max-width: 559px)';
@@ -23,8 +23,8 @@ const narrow = '(max-width: 559px)';
 <section class="hero" aria-labelledby="hero-title">
   <div class="scene">
     <picture>
-      <source media={narrow} type="image/avif" srcset={phoneAvif.srcSet.attribute} sizes="100vw" />
-      <source media={narrow} type="image/webp" srcset={phoneWebp.srcSet.attribute} sizes="100vw" />
+      <source media={narrow} type="image/avif" srcset={phoneAvif.srcSet.attribute} sizes="130vw" />
+      <source media={narrow} type="image/webp" srcset={phoneWebp.srcSet.attribute} sizes="130vw" />
       <source type="image/avif" srcset={wideAvif.srcSet.attribute} sizes={wideSizes} />
       <img
         class="photo"
@@ -225,20 +225,26 @@ const narrow = '(max-width: 559px)';
 
   @media (max-width: 559px) {
     .hero {
-      --height: clamp(700px, 193.75vw, 1000px);
+      /* As tall as the screen below the header, so the whole glass is in view, but never taller than it needs to be. */
+      --height: clamp(35rem, min(168vw, 100svh - 69px), 60rem);
+      /* From the top of the hero to just under the buttons, where the straw begins. */
+      --words: calc(14.125rem + 24vw);
     }
 
     .scene {
-      --box-top: calc(690 / 1570 * 100%);
-      --box-left: calc(375 / 800 * 100%);
-      --box-width: calc(328 / 800 * 100%);
-      --box-height: calc(864 / 1570 * 100%);
-      --wide: max(100vw, 360px);
-      right: 0;
+      /* The photo is 1240 x 1900 with the glass in the middle. The straw begins 840 px from the bottom. */
+      --box-top: calc(1020 / 1900 * 100%);
+      --box-left: calc(488 / 1240 * 100%);
+      --box-width: calc(328 / 1240 * 100%);
+      --box-height: calc(864 / 1900 * 100%);
+      --wide: max(100vw, (var(--height) - var(--words)) * 1240 / 840);
+      right: calc((100vw - var(--wide)) / 2);
+      right: round((100vw - var(--wide)) / 2, 1px);
       width: var(--wide);
+      width: round(var(--wide), 1px);
       min-width: 0;
-      height: calc(var(--wide) * 1570 / 800);
-      height: round(var(--wide) * 1570 / 800, 1px);
+      height: calc(var(--wide) * 1900 / 1240);
+      height: round(var(--wide) * 1900 / 1240, 1px);
       aspect-ratio: auto;
     }
 
@@ -246,7 +252,7 @@ const narrow = '(max-width: 559px)';
       justify-content: flex-start;
       /* Keeps the lettering's edges the same before and after the video is taken away. */
       will-change: transform;
-      padding-top: 28px;
+      padding-top: 24px;
     }
 
     .place {
@@ -255,18 +261,18 @@ const narrow = '(max-width: 559px)';
     }
 
     h1 {
-      font-size: clamp(2.75rem, 13.4vw, 3.75rem);
+      font-size: clamp(2.6rem, 12.73vw, 3.5625rem);
     }
 
     .intro {
-      margin-top: 14px;
+      margin-top: 12px;
       font-size: 1.0625rem;
     }
 
     .actions {
       flex-wrap: nowrap;
       gap: 10px;
-      margin-top: 20px;
+      margin-top: 16px;
     }
 
     .actions .button {
@@ -278,7 +284,7 @@ const narrow = '(max-width: 559px)';
 
   @media (max-width: 379px) {
     .copy {
-      padding-top: 24px;
+      padding-top: 20px;
     }
 
     .place {
