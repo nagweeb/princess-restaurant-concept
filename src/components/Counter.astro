@@ -3,18 +3,19 @@ import { Picture } from 'astro:assets';
 import { categories } from '../data/home';
 import { links } from '../data/site';
 import { withBase } from '../utils/url';
+import Icon from './Icon.astro';
 ---
 
 <section class="section wrap" id="menu" aria-labelledby="menu-title">
   <header>
-    <h2 id="menu-title">From the diner counter</h2>
-    <p>Breakfast plates, burgers, house-made gravy, and homemade pies that change by the day.</p>
+    <h2 data-reveal="rise" id="menu-title">From the diner counter</h2>
+    <p data-reveal="text">Breakfast plates, burgers, house-made gravy, and homemade pies that change by the day.</p>
   </header>
 
   <ul class="dishes">
     {
       categories.map((item, index) => (
-        <li>
+        <li data-reveal="rise">
           <Picture
             src={item.photo}
             alt={item.alt}
@@ -22,6 +23,7 @@ import { withBase } from '../utils/url';
             widths={[420, 750, 1100, 1600].filter((width) => width <= item.photo.width)}
             sizes={index % 3 === 0 ? '(min-width: 900px) 58vw, 100vw' : '(min-width: 900px) 40vw, 100vw'}
             loading="lazy"
+            pictureAttributes={{ class: 'plate' }}
           />
           <h3>
             <a href={`${withBase(links.menu.path)}#${item.section}`}>{item.title}</a>
@@ -32,7 +34,7 @@ import { withBase } from '../utils/url';
     }
   </ul>
 
-  <a class="text-link full" href={withBase(links.menu.path)}>See the full menu</a>
+  <a class="text-link arrow-link full" data-reveal="text" href={withBase(links.menu.path)}>See the full menu<Icon name="arrow" /></a>
 </section>
 
 <style>
@@ -65,9 +67,41 @@ import { withBase } from '../utils/url';
     position: relative;
   }
 
+  /* The photo grows inside its own edges. The card's area stays still, and what is in it lifts. */
+  .dishes :global(.plate) {
+    display: block;
+    overflow: hidden;
+    overflow: clip;
+    border-radius: 3px;
+  }
+
+  .dishes :global(.plate),
+  .dishes h3,
+  .dishes p {
+    transition: transform 420ms var(--arrive);
+  }
+
+  .dishes :global(img) {
+    transition: transform 620ms var(--arrive);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.motion) .dishes li[data-in='rise'] :global(img) {
+      animation: settle 800ms var(--arrive) var(--d, 0ms) backwards;
+    }
+  }
+
+  @keyframes settle {
+    from {
+      scale: 1.06;
+    }
+  }
+
   /* The heading link covers the picture and text too. */
   .dishes a {
-    text-decoration: none;
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 6px;
+    transition: color 260ms var(--ease), text-decoration-color 260ms var(--ease);
   }
 
   .dishes a::after {
@@ -76,11 +110,23 @@ import { withBase } from '../utils/url';
     content: '';
   }
 
-  .dishes li:hover a {
-    color: var(--cherry-deep);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 6px;
+  @media (hover: hover) and (pointer: fine) {
+    .dishes li:hover a {
+      color: var(--cherry-deep);
+      text-decoration-color: currentColor;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .dishes li:hover :global(.plate),
+    .dishes li:hover h3,
+    .dishes li:hover p {
+      transform: translateY(-5px);
+    }
+
+    .dishes li:hover :global(img) {
+      transform: scale(1.05);
+    }
   }
 
   .dishes a:focus-visible {

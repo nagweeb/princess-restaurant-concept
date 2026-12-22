@@ -144,11 +144,12 @@ a {
   font-size: 1.0625rem;
   line-height: 1.2;
   text-decoration: none;
-  transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
 }
 
-.button:hover {
-  background: var(--cherry-deep);
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--cherry-deep);
+  }
 }
 
 .button.outline {
@@ -157,9 +158,11 @@ a {
   color: var(--cherry-deep);
 }
 
-.button.outline:hover {
-  background: var(--cherry);
-  color: var(--ivory);
+@media (hover: hover) and (pointer: fine) {
+  .button.outline:hover {
+    background: var(--cherry);
+    color: var(--ivory);
+  }
 }
 
 .text-link {
@@ -167,14 +170,18 @@ a {
   font-weight: 600;
   text-decoration-thickness: 1px;
   text-underline-offset: 5px;
+  transition: text-decoration-thickness 200ms var(--ease), text-underline-offset 200ms var(--ease);
 }
 
 .text-link[href^='tel:'] {
   white-space: nowrap;
 }
 
-.text-link:hover {
-  text-decoration-thickness: 2px;
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
 }
 
 .skip-link {

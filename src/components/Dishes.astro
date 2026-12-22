@@ -14,7 +14,7 @@ const lists = split ? [items.slice(0, middle), items.slice(middle)] : [items];
 
 {
   lists.map((list) => (
-    <ul class:list={['dishes', { columns: !split }]}>
+    <ul class:list={['dishes', { columns: !split }]} data-reveal="text">
       {list.map((item) => (
         <li>
           <p class="name">

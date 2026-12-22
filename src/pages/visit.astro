@@ -16,8 +16,8 @@ const place = encodeURIComponent(`${restaurant.name}, ${street}, ${city}, ${stat
   description="Princess Restaurant is at 12 W Main Street, Frostburg, MD 21532. Open Monday to Saturday 6 AM to 4 PM and Sunday 8 AM to 1 PM. Call (301) 689-1680."
 >
   <div class="wrap page">
-    <h1>Find Us on Main Street</h1>
-    <div class="where">
+    <h1 data-enter>Find Us on Main Street</h1>
+    <div class="where" data-enter style="--d: 90ms">
       <p class="status"><Icon name="clock" /><span data-status>Open every day</span></p>
       <address translate="no">
         {restaurant.name}<br />
@@ -44,10 +44,10 @@ const place = encodeURIComponent(`${restaurant.name}, ${street}, ${city}, ${stat
   </div>
 
   <section class="outside" aria-labelledby="outside-title">
-    <div class="wrap">
+    <div class="wrap" data-group>
       <div class="copy">
-        <h2 id="outside-title">Look for the sign</h2>
-        <p>
+        <h2 data-reveal="rise" id="outside-title">Look for the sign</h2>
+        <p data-reveal="text">
           PRINCESS RESTAURANT runs the width of the storefront in capital letters, on the downtown stretch of West Main. From Frostburg
           State University it is about four blocks, a 10&#8209;minute walk.
         </p>
@@ -59,6 +59,7 @@ const place = encodeURIComponent(`${restaurant.name}, ${street}, ${city}, ${stat
         widths={[420, 750]}
         sizes="(min-width: 900px) 56vw, 100vw"
         loading="lazy"
+        pictureAttributes={{ 'data-reveal': 'photo', 'data-drift': '' }}
       />
     </div>
   </section>

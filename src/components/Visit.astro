@@ -9,7 +9,7 @@ const { street, city, stateName, zip } = restaurant.address;
 
 <section class="visit" id="visit" aria-labelledby="visit-title">
   <div class="wrap">
-    <div class="where">
+    <div class="where" data-reveal="rise">
       <h2 id="visit-title">Find us on Main Street</h2>
       <address translate="no">
         {restaurant.name}<br />
@@ -22,7 +22,7 @@ const { street, city, stateName, zip } = restaurant.address;
       </div>
     </div>
 
-    <div class="when">
+    <div class="when" data-reveal="rise">
       <h3>Hours</h3>
       <HoursList />
     </div>
@@ -34,6 +34,7 @@ const { street, city, stateName, zip } = restaurant.address;
       widths={[420, 750]}
       sizes="(min-width: 1100px) 34vw, 100vw"
       loading="lazy"
+      pictureAttributes={{ 'data-reveal': 'photo' }}
     />
   </div>
 </section>
@@ -55,6 +56,10 @@ const { street, city, stateName, zip } = restaurant.address;
     border-radius: 3px;
     object-fit: cover;
     object-position: 30% 50%;
+  }
+
+  .visit :global(picture) {
+    max-height: 480px;
   }
 
   .where {

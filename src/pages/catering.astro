@@ -22,12 +22,12 @@ const ready = [
 >
   <section class="wrap opening" aria-labelledby="catering-title">
     <div class="copy">
-      <h1 id="catering-title">Bring the Princess to Your Table</h1>
-      <p>
+      <h1 data-enter id="catering-title">Bring the Princess to Your Table</h1>
+      <p data-enter style="--d: 90ms">
         The Pappas family started catering in the 1980s. Tell them about your event, and they will talk through what the kitchen can do.
       </p>
-      <a class="button" href={restaurant.phone.href}>Call {restaurant.phone.display}</a>
-      <p class="status"><Icon name="clock" /><span data-status>Mon – Sat 6 AM – 4 PM, Sunday 8 AM – 1 PM</span></p>
+      <a class="button" data-enter style="--d: 180ms" href={restaurant.phone.href}>Call {restaurant.phone.display}</a>
+      <p class="status" data-enter style="--d: 270ms"><Icon name="clock" /><span data-status>Mon – Sat 6 AM – 4 PM, Sunday 8 AM – 1 PM</span></p>
     </div>
     <Picture
       src={club}
@@ -37,16 +37,17 @@ const ready = [
       sizes="(min-width: 900px) 56vw, 100vw"
       loading="eager"
       fetchpriority="high"
+      pictureAttributes={{ 'data-reveal': 'photo' }}
     />
   </section>
 
   <section class="call" aria-labelledby="call-title">
     <div class="wrap">
-      <h2 id="call-title">Before you call</h2>
+      <h2 data-reveal="rise" id="call-title">Before you call</h2>
       <dl>
         {
           ready.map((item) => (
-            <div>
+            <div data-reveal="text">
               <dt>{item.title}</dt>
               <dd>{item.text}</dd>
             </div>
@@ -56,7 +57,7 @@ const ready = [
     </div>
   </section>
 
-  <section class="wrap events" aria-labelledby="events-title">
+  <section class="wrap events" data-group aria-labelledby="events-title">
     <Picture
       src={platter}
       alt="Grilled chicken and shrimp over herb-butter pasta with lemon on a diner plate."
@@ -64,13 +65,14 @@ const ready = [
       widths={[420, 744]}
       sizes="(min-width: 900px) 46vw, 100vw"
       loading="lazy"
+      pictureAttributes={{ 'data-reveal': 'photo' }}
     />
     <div>
-      <h2 id="events-title">What they cater</h2>
+      <h2 data-reveal="rise" id="events-title">What they cater</h2>
       <ul>
-        {events.map((event) => <li>{event}</li>)}
+        {events.map((event) => <li data-reveal="row">{event}</li>)}
       </ul>
-      <p>Something else in mind? Call and ask. They can also tell you the price and how much notice they need.</p>
+      <p data-reveal="text">Something else in mind? Call and ask. They can also tell you the price and how much notice they need.</p>
     </div>
   </section>
   <LiveHours />

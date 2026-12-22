@@ -58,11 +58,27 @@ const { street, city, state, zip } = restaurant.address;
     min-height: 44px;
     text-decoration-color: transparent;
     text-underline-offset: 5px;
-    transition: text-decoration-color 160ms var(--ease);
+    transition: text-decoration-color 200ms var(--ease);
   }
 
-  a:hover {
-    text-decoration-color: currentColor;
+  /* The line is drawn from the left, and leaves to the right. */
+  .top p a,
+  nav a {
+    background: linear-gradient(currentColor, currentColor) no-repeat 100% calc(100% - 8px) / 0 1px;
+    text-decoration: none;
+    transition: background-size 320ms var(--arrive);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      text-decoration-color: currentColor;
+    }
+
+    .top p a:hover,
+    nav a:hover {
+      background-position-x: 0;
+      background-size: 100% 1px;
+    }
   }
 
   a:focus-visible {

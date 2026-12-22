@@ -176,10 +176,12 @@ const narrow = '(max-width: 559px)';
     background: rgb(27 15 10 / 0.35);
   }
 
-  .ghost:hover {
-    border-color: var(--ivory);
-    background: var(--ivory);
-    color: var(--espresso);
+  @media (hover: hover) and (pointer: fine) {
+    .ghost:hover {
+      border-color: var(--ivory);
+      background: var(--ivory);
+      color: var(--espresso);
+    }
   }
 
   .hero :focus-visible {

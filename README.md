@@ -21,6 +21,7 @@ npm run preview
 - `src/data/home.ts`: homepage food pictures
 - `src/data/site.ts`: `ownerApproved` stays `false` until the owner agrees. While it is false, search engines are told to stay away and no business data is published for them
 - `src/styles/global.css`: colors, type and spacing
+- `src/styles/motion.css` and `src/scripts/motion.ts`: how sections arrive on scroll and answer the mouse. `scripts/test-motion.mjs` checks them on every page, and `scripts/record-motion.mjs` films them
 - `src/scripts/shake.ts`: plays the milkshake video over the finished photograph
 - `art/hero` and `scripts/build-*`: how that video and photograph were made from one master picture. The whipped cream is a 3D model (`scripts/cream.py`, needs Blender). `scripts/test-shake.mjs` compares its last frame with the photograph
 

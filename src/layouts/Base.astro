@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/motion.css';
 import caslon from '@fontsource-variable/libre-caslon-condensed/files/libre-caslon-condensed-latin-wght-normal.woff2?url';
 import franklin from '@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2?url';
 import Footer from '../components/Footer.astro';
@@ -37,6 +38,14 @@ const image = new URL(withBase('share.jpg'), Astro.site).href;
     <link rel="preload" href={caslon} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={franklin} as="font" type="font/woff2" crossorigin />
     {site.ownerApproved && <StructuredData />}
+    <script is:inline>
+      // Lets the page hide what will arrive on scroll. If the script that brings it in never runs, everything is shown.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+        const root = document.documentElement;
+        root.classList.add('motion');
+        setTimeout(() => root.hasAttribute('data-motion-ready') || root.classList.remove('motion'), 3000);
+      }
+    </script>
     <slot name="head" />
   </head>
   <body>
@@ -44,6 +53,9 @@ const image = new URL(withBase('share.jpg'), Astro.site).href;
     <Header />
     <main id="main" tabindex="-1"><slot /></main>
     <Footer />
+    <script>
+      import '../scripts/motion';
+    </script>
   </body>
 </html>
 

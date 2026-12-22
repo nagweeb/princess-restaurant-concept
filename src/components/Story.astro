@@ -4,18 +4,19 @@ import booth from '../assets/photos/truman-booth.jpg';
 import storefront from '../assets/photos/storefront-then-now.jpg';
 import { links } from '../data/site';
 import { withBase } from '../utils/url';
+import Icon from './Icon.astro';
 ---
 
 <section class="story" id="story" aria-labelledby="truman-title">
-  <div class="wrap truman">
+  <div class="wrap truman" data-group>
     <div class="copy">
-      <p class="date"><time datetime="1953-06-21">June 21, 1953</time></p>
-      <h2 id="truman-title">A booth fit for a president</h2>
-      <p>
+      <p class="date" data-reveal="date"><time datetime="1953-06-21">June 21, 1953</time></p>
+      <h2 data-reveal="rise" id="truman-title">A booth fit for a president</h2>
+      <p data-reveal="text">
         Five months after leaving the White House, Harry and Bess Truman were on a road trip, driving themselves. On Father’s Day they
         pulled into Frostburg and sat down at the Princess for a chicken dinner.
       </p>
-      <p>
+      <p data-reveal="text">
         Mrs. Truman later wrote to thank the Pappas family. Her letter still hangs by the booth, over a jukebox and a small brass
         plate.
       </p>
@@ -27,10 +28,11 @@ import { withBase } from '../utils/url';
       widths={[booth.width]}
       sizes="400px"
       loading="lazy"
+      pictureAttributes={{ 'data-reveal': 'uncover', 'data-drift': '' }}
     />
   </div>
 
-  <div class="wrap family">
+  <div class="wrap family" data-group>
     <Picture
       src={storefront}
       alt="A hand holds a framed black-and-white photograph of the old Princess storefront in front of the same building today."
@@ -38,15 +40,16 @@ import { withBase } from '../utils/url';
       widths={[480, 800, 1200, 1600]}
       sizes="(min-width: 900px) 58vw, 100vw"
       loading="lazy"
+      pictureAttributes={{ 'data-reveal': 'uncover' }}
     />
     <div class="copy">
-      <h2>Four generations of Pappases</h2>
-      <p>
+      <h2 data-reveal="rise">Four generations of Pappases</h2>
+      <p data-reveal="text">
         George Pappas Sr. opened the Princess in the spring of 1939 as a confectionery, with homemade candy and a businessman’s
         luncheon. The candy cases later made way for booths, and the soups and sandwiches grew into full meals.
       </p>
-      <p>Lauren Pappas, the fourth generation, has owned it since 2016.</p>
-      <a class="text-link more" href={withBase(links.story.path)}>Read the full story</a>
+      <p data-reveal="text">Lauren Pappas, the fourth generation, has owned it since 2016.</p>
+      <a class="text-link arrow-link more" data-reveal="text" href={withBase(links.story.path)}>Read the full story<Icon name="arrow" /></a>
     </div>
   </div>
 </section>
@@ -97,8 +100,12 @@ import { withBase } from '../utils/url';
   }
 
   /* The original photograph is small, so it is shown close to its own size. */
+  .truman :global(picture),
   .truman :global(img) {
     width: min(100%, 400px);
+  }
+
+  .truman :global(img) {
     aspect-ratio: 359 / 401;
   }
 

@@ -1,0 +1,175 @@
+/*
+ * How the site moves.
+ *
+ * Arrivals use `translate`, `scale` and `clip-path`; hovers use `transform`. The two never fight,
+ * so a photo can be hovered while it is still arriving.
+ * Content is only hidden under html.motion, which a script in the head sets. Without JavaScript,
+ * or with reduced motion, everything is simply there.
+ */
+:root {
+  --arrive: cubic-bezier(0.22, 1, 0.36, 1);
+  --uncover: cubic-bezier(0.3, 0.55, 0.15, 1);
+}
+
+/* A photo's frame stays put while the picture inside it moves. */
+picture[data-reveal] {
+  display: block;
+  overflow: hidden;
+  overflow: clip;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion [data-reveal]:not([data-in]):not(picture),
+  .motion picture[data-reveal]:not([data-in]) > img {
+    opacity: 0;
+  }
+
+  .motion [data-in='rise'],
+  .motion [data-enter] {
+    animation: rise 700ms var(--arrive) var(--d, 0ms) backwards;
+  }
+
+  .motion [data-in='text'] {
+    animation: text 620ms var(--arrive) var(--d, 0ms) backwards;
+  }
+
+  /* Dates come in along the line of the story, from the left. */
+  .motion [data-in='date'] {
+    animation: date 700ms var(--arrive) var(--d, 0ms) backwards;
+  }
+
+  .motion [data-in='row'] {
+    animation: row 560ms var(--arrive) var(--d, 0ms) backwards;
+  }
+
+  .motion picture[data-in='photo'] > img,
+  .motion picture[data-enter-photo] > img {
+    animation: photo 800ms var(--arrive) var(--d, 0ms) backwards;
+  }
+
+  /* The historical photographs are uncovered, the way a print slides out of its sleeve. */
+  .motion picture[data-in='uncover'] > img {
+    animation: uncover 800ms var(--uncover) var(--d, 0ms) backwards;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+  }
+}
+
+@keyframes text {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes date {
+  from {
+    opacity: 0;
+    translate: -22px 0;
+  }
+}
+
+@keyframes row {
+  from {
+    opacity: 0;
+    translate: 14px 0;
+  }
+}
+
+@keyframes photo {
+  from {
+    opacity: 0;
+    scale: 1.06;
+  }
+}
+
+@keyframes uncover {
+  from {
+    clip-path: inset(0 100% 0 0);
+    scale: 1.06;
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* A few photos sit a little nearer than the words beside them. Runs with the scroll itself, off the main thread. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    [data-drift] {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: 0 16px;
+  }
+  to {
+    translate: 0 -16px;
+  }
+}
+
+/* --- Hover, for a mouse or trackpad only. --- */
+.button,
+.phone {
+  position: relative;
+  transition:
+    transform 260ms var(--arrive),
+    background-color 200ms var(--ease),
+    border-color 200ms var(--ease),
+    color 200ms var(--ease);
+}
+
+.arrow-link {
+  gap: 8px;
+}
+
+.arrow-link svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  transition: transform 300ms var(--arrive);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button:active,
+  .phone:active {
+    transform: scale(0.985);
+    transition-duration: 90ms;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .button:hover:not(:active),
+  .phone:hover:not(:active) {
+    transform: translateY(-2px) scale(1.025);
+  }
+
+  /* Keeps hold of the cursor at the lower edge the button has just left. */
+  .button:hover::after,
+  .phone:hover::after {
+    position: absolute;
+    inset: 0 0 -5px;
+    content: '';
+  }
+
+  .arrow-link:hover svg {
+    transform: translateX(5px);
+  }
+}
+
+@media print {
+  .motion [data-reveal],
+  .motion [data-reveal] > img {
+    opacity: 1 !important;
+  }
+}

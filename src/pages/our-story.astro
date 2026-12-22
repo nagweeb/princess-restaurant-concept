@@ -19,8 +19,8 @@ const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
 >
   <article>
     <header class="wrap opening">
-      <h1>A Main Street Tradition Since 1939</h1>
-      <p>One family, one counter, and a recipe book that began with candy.</p>
+      <h1 data-enter>A Main Street Tradition Since 1939</h1>
+      <p data-enter style="--d: 90ms">One family, one counter, and a recipe book that began with candy.</p>
     </header>
     <figure class="wrap wide">
       <Picture
@@ -31,20 +31,21 @@ const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
         sizes="(min-width: 1408px) 1280px, 100vw"
         loading="eager"
         fetchpriority="high"
+        pictureAttributes={{ 'data-reveal': 'uncover' }}
       />
-      <figcaption>The old storefront, held up to the one on Main Street today.</figcaption>
+      <figcaption data-reveal="text">The old storefront, held up to the one on Main Street today.</figcaption>
     </figure>
 
     <section class="wrap chapter">
-      <p class="year"><time datetime="1939">1939</time></p>
+      <p class="year" data-reveal="date"><time datetime="1939">1939</time></p>
       <div class="text">
-        <h2>It started with candy</h2>
-        <p>
+        <h2 data-reveal="rise">It started with candy</h2>
+        <p data-reveal="text">
           George Pappas Sr. opened the Princess in the spring of 1939. It was a confectionery first, with cases full of homemade
           candy. For the lunch crowd there was a “Businessman’s Luncheon” of soup, sandwiches and something from the
           fountain.
         </p>
-        <p>
+        <p data-reveal="text">
           Main Street was the National Road, and until the interstate was built late in the century, the highway ran right past the
           window.
         </p>
@@ -52,14 +53,14 @@ const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
     </section>
 
     <section class="wrap chapter">
-      <p class="year"><time datetime="1945">1940s</time></p>
+      <p class="year" data-reveal="date"><time datetime="1945">1940s</time></p>
       <div class="text">
-        <h2>Booths where the candy cases stood</h2>
-        <p>
+        <h2 data-reveal="rise">Booths where the candy cases stood</h2>
+        <p data-reveal="text">
           George Pappas Jr. joined his father in the middle of the decade. The candy cases gave way to booths and tables, and lunch
           grew into full meals.
         </p>
-        <p>
+        <p data-reveal="text">
           The long counter still has its row of chrome stools, and the burgundy booths still have a jukebox at the end of each table.
           Most of the jukeboxes have gone quiet. They have kept their seats anyway.
         </p>
@@ -72,20 +73,21 @@ const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
           widths={[480, 800, 1200, 1600]}
           sizes="(min-width: 900px) 840px, 100vw"
           loading="lazy"
+          pictureAttributes={{ 'data-reveal': 'photo', 'data-drift': '' }}
         />
       </figure>
     </section>
 
     <section class="truman" aria-labelledby="truman-title">
-      <div class="wrap">
+      <div class="wrap" data-group>
         <div class="text">
-          <p class="year"><time datetime="1953-06-21">June 21, 1953</time></p>
-          <h2 id="truman-title">The Trumans stop for dinner</h2>
-          <p>
+          <p class="year" data-reveal="date"><time datetime="1953-06-21">June 21, 1953</time></p>
+          <h2 data-reveal="rise" id="truman-title">The Trumans stop for dinner</h2>
+          <p data-reveal="text">
             Harry Truman had been out of the White House for five months. He and Bess were on a road trip in their own car, with Harry
             at the wheel, when they reached Frostburg on Father’s Day. They took a booth at the Princess and ordered chicken.
           </p>
-          <p>
+          <p data-reveal="text">
             A year later Mrs. Truman wrote to thank the family for a telegram. The letter is framed on the wall by the booth, and a
             small brass plate reads “Mr. &amp; Mrs. Harry S. Truman ate dinner in this booth, Father’s Day, Sunday, June 21, 1953.”
           </p>
@@ -97,15 +99,16 @@ const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
           widths={[booth.width]}
           sizes="400px"
           loading="lazy"
+          pictureAttributes={{ 'data-reveal': 'uncover', 'data-drift': '' }}
         />
       </div>
     </section>
 
     <section class="wrap chapter">
-      <p class="year"><time datetime="1981">1981</time></p>
+      <p class="year" data-reveal="date"><time datetime="1981">1981</time></p>
       <div class="text">
-        <h2>A second room, and a catering business</h2>
-        <p>
+        <h2 data-reveal="rise">A second room, and a catering business</h2>
+        <p data-reveal="text">
           George Jr. and his wife, Dorothy, ran the Princess from 1963. In 1981 it passed to their son George W. and his wife, Sheila.
           They added the dining room, which is now half the restaurant, and began <a class="text-link"
             href={withBase(links.catering.path)}>catering</a
@@ -122,11 +125,12 @@ const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
         widths={[420, 744]}
         sizes="(min-width: 900px) 40vw, 100vw"
         loading="lazy"
+        pictureAttributes={{ 'data-reveal': 'photo' }}
       />
       <div>
         <div class="text">
-          <h2>The candy never quite left</h2>
-          <p>
+          <h2 data-reveal="rise">The candy never quite left</h2>
+          <p data-reveal="text">
             Every spring the Princess goes back to its first trade. Easter eggs are dipped by hand from the family’s recipes, and some
             of the molds date to the 1920s. The peanut butter with butterscotch is an original.
           </p>
@@ -138,23 +142,24 @@ const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
           widths={[420, 744]}
           sizes="(min-width: 900px) 48vw, 100vw"
           loading="lazy"
+          pictureAttributes={{ 'data-reveal': 'photo' }}
         />
       </div>
     </section>
 
     <section class="wrap chapter last">
-      <p class="year"><time datetime="2016">2016</time></p>
+      <p class="year" data-reveal="date"><time datetime="2016">2016</time></p>
       <div class="text">
-        <h2>The fourth generation</h2>
-        <p>
+        <h2 data-reveal="rise">The fourth generation</h2>
+        <p data-reveal="text">
           Lauren Pappas, the daughter of George W. and Sheila, came to work at the Princess in 2014 and became its owner in January
           2016. She added holiday super shakes, first made for the town’s Shamrock Shuffle.
         </p>
-        <p>
+        <p data-reveal="text">
           The Princess joins in Storybook Holiday and Small Business Saturday, and sponsors local schools and events. Frostburg State
           University is about four blocks away. Some of the regulars are fourth-generation too.
         </p>
-        <p class="next">
+        <p class="next" data-reveal="text">
           <a class="button" href={withBase(links.menu.path)}>See the Menu</a>
           <a class="button outline" href={withBase(links.visit.path)}>Plan a Visit</a>
         </p>
@@ -167,6 +172,7 @@ const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
           widths={[420, 750]}
           sizes="(min-width: 1200px) 34vw, 100vw"
           loading="lazy"
+          pictureAttributes={{ 'data-reveal': 'photo' }}
         />
       </figure>
     </section>
@@ -257,8 +263,12 @@ const formats = ['avif', 'webp'] as ('avif' | 'webp')[];
   }
 
   /* The original photograph is small, so it is shown close to its own size. */
+  .truman :global(picture),
   .truman :global(img) {
     width: min(100%, 400px);
+  }
+
+  .truman :global(img) {
     aspect-ratio: 359 / 401;
   }
 
